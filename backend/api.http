@@ -1,0 +1,155 @@
+@baseUrl = http://localhost:4000
+@adminEmail = admin@superbarber.tn
+@adminPassword = YOUR_ADMIN_PASSWORD
+@locationId = PASTE_LOCATION_ID_FROM_SEED
+@employeeId = PASTE_EMPLOYEE_ID
+@serviceId = PASTE_SERVICE_ID
+@bookingCode = PASTE_BOOKING_CODE
+@accessToken = PASTE_ACCESS_TOKEN
+@refreshToken = PASTE_REFRESH_TOKEN
+
+### Health
+GET {{baseUrl}}/health
+
+### Register employee (status stays pending — no tokens)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Karim Trabelsi",
+  "email": "karim@superbarber.tn",
+  "phone": "22123456",
+  "password": "employee123",
+  "locationIds": ["{{locationId}}"]
+}
+
+### Register rejects role (admin cannot be created from the API)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Sneaky Admin",
+  "email": "sneaky@superbarber.tn",
+  "phone": "+21655111222",
+  "password": "employee123",
+  "locationIds": ["{{locationId}}"],
+  "role": "admin"
+}
+
+### Login — pending employee → ACCOUNT_PENDING
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "karim@superbarber.tn",
+  "password": "employee123"
+}
+
+### Login — admin
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Me
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Refresh (rotates the refresh token)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Logout
+POST {{baseUrl}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Wrong password
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "not-the-password"
+}
+
+### Public locations (active salons)
+GET {{baseUrl}}/api/public/locations
+
+### Public services
+GET {{baseUrl}}/api/public/services
+
+### Active barbers at a salon
+GET {{baseUrl}}/api/public/locations/{{locationId}}/employees
+
+### Free slots (Africa/Tunis, free times only)
+GET {{baseUrl}}/api/public/slots?locationId={{locationId}}&employeeId={{employeeId}}&date=2026-11-21&serviceIds={{serviceId}}
+
+### Create a booking (201, or 409 SLOT_TAKEN)
+POST {{baseUrl}}/api/public/bookings
+Content-Type: application/json
+
+{
+  "locationId": "{{locationId}}",
+  "employeeId": "{{employeeId}}",
+  "serviceIds": ["{{serviceId}}"],
+  "date": "2026-11-21",
+  "startTime": "10:00",
+  "client": { "name": "Sami Ben Ali", "phone": "22123456" },
+  "note": ""
+}
+
+### Lookup by code and phone
+GET {{baseUrl}}/api/public/bookings/lookup?code={{bookingCode}}&phone=%2B21622123456
+
+### Cancel (only more than 3 hours before start)
+POST {{baseUrl}}/api/public/bookings/{{bookingCode}}/cancel
+Content-Type: application/json
+
+{
+  "phone": "+21622123456"
+}
+
+###############################################################################
+# Employee — /api/me (employee or admin)
+###############################################################################
+
+### GET {{baseUrl}}/api/me/availability
+### PUT {{baseUrl}}/api/me/availability
+### GET {{baseUrl}}/api/me/time-off
+### POST {{baseUrl}}/api/me/time-off
+### DELETE {{baseUrl}}/api/me/time-off/TIME_OFF_ID
+### GET {{baseUrl}}/api/me/bookings?from=2026-11-20&to=2026-11-27
+### POST {{baseUrl}}/api/me/bookings
+### PATCH {{baseUrl}}/api/me/bookings/BOOKING_ID/status
+### PATCH {{baseUrl}}/api/me/profile
+
+###############################################################################
+# Admin — /api/admin
+###############################################################################
+
+### GET {{baseUrl}}/api/admin/stats
+### GET {{baseUrl}}/api/admin/employees?status=pending
+### GET {{baseUrl}}/api/admin/employees/EMPLOYEE_ID
+### PATCH {{baseUrl}}/api/admin/employees/EMPLOYEE_ID
+### GET {{baseUrl}}/api/admin/locations
+### GET {{baseUrl}}/api/admin/locations/{{locationId}}
+### PUT {{baseUrl}}/api/admin/locations/{{locationId}}
+### GET {{baseUrl}}/api/admin/services
+### POST {{baseUrl}}/api/admin/services
+### PUT {{baseUrl}}/api/admin/services/SERVICE_ID
+### DELETE {{baseUrl}}/api/admin/services/SERVICE_ID
+### GET {{baseUrl}}/api/admin/bookings?from=2026-11-20&to=2026-11-27
+### PATCH {{baseUrl}}/api/admin/bookings/BOOKING_ID
+
