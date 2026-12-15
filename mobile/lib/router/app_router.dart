@@ -18,6 +18,7 @@ import '../features/client_booking/booking_success_screen.dart';
 import '../features/client_booking/client_shell.dart';
 import '../features/client_booking/hours_details_screen.dart';
 import '../features/client_booking/lookup_screen.dart';
+import '../features/chat/chat_screen.dart';
 import '../features/employee/booking_detail_screen.dart';
 import '../features/employee/employee_shell.dart';
 import '../features/entry/entry_screen.dart';
@@ -59,6 +60,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings',
         pageBuilder: (context, state) => _page(state, const SettingsScreen()),
+      ),
+      GoRoute(
+        path: '/chat/:bookingId',
+        pageBuilder: (context, state) => _page(
+          state,
+          ChatScreen(
+            bookingId: state.pathParameters['bookingId'] ?? '',
+            title: state.uri.queryParameters['title'],
+          ),
+        ),
       ),
       GoRoute(
         path: '/client',
@@ -160,6 +171,9 @@ String? redirectFor(AuthState auth, String location) {
   if (location == '/splash') return homeFor(auth);
   final role = auth.user?.role;
   final loggedIn = auth.isAuthenticated;
+  if (location.startsWith('/chat/')) {
+    return loggedIn ? null : '/';
+  }
   if (location.startsWith('/employee')) {
     if (role == 'employee') return null;
     return role == 'admin' ? '/admin' : '/';

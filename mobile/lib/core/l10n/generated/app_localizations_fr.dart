@@ -1391,4 +1391,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authDenied => 'Authentification refusée.';
+
+  @override
+  String get chatTitle => 'Discussion';
+
+  @override
+  String get chatOpenWithBarber => 'Écrire à ma coiffeuse';
+
+  @override
+  String get chatOpenWithClient => 'Écrire à la cliente';
+
+  @override
+  String get chatEmpty => 'Aucun message pour l\'instant. Écrivez le premier !';
+
+  @override
+  String get chatInputHint => 'Votre message…';
+
+  @override
+  String get chatSend => 'Envoyer';
+
+  @override
+  String get navMessages => 'Messages';
+
+  @override
+  String get conversationsEmptyTitle => 'Aucune discussion';
+
+  @override
+  String get conversationsEmptyStaff =>
+      'Les messages de vos clientes apparaîtront ici.';
+
+  @override
+  String get conversationsEmptyClient =>
+      'Écrivez à votre coiffeuse depuis votre réservation : la discussion apparaîtra ici.';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages non lus',
+      one: '1 message non lu',
+    );
+    return '$_temp0';
+  }
 }

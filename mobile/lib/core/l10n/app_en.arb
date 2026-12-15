@@ -69,7 +69,7 @@
   "greetingEvening": "Good evening",
   "reserve": "Book",
   "openNow": "Open now",
-  "closedNow": "Closed",
+  "closedNow": "Closed now",
   "callSalon": "Call",
   "continueAction": "Continue",
   "confirmBooking": "Confirm",
@@ -82,7 +82,7 @@
   "evening": "Evening",
   "noSlotsTitle": "No times",
   "noSlotsBody": "Nothing is free on that day.",
-  "noteLabel": "Note (optional)",
+  "noteLabel": "Note",
   "payAtSalon": "Pay at the salon",
   "slotTaken": "That time was just taken. Choose another.",
   "successTitle": "Booking confirmed",
@@ -128,43 +128,65 @@
   "priceAmount": "{amount} TND",
   "@priceAmount": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "durationMinutes": "{count} min",
   "@durationMinutes": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "shareBooking": "Super Barber booking {code} — {salon}, {date} at {time}.",
   "@shareBooking": {
     "placeholders": {
-      "code": { "type": "String" },
-      "salon": { "type": "String" },
-      "date": { "type": "String" },
-      "time": { "type": "String" }
+      "code": {
+        "type": "String"
+      },
+      "salon": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "calendarTitle": "Salon de coiffure",
   "calendarDetails": "Code {code}",
   "@calendarDetails": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
   "stepProgress": "Step {current} of {total}",
   "@stepProgress": {
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "nextSlotValue": "{date} · {time}",
   "@nextSlotValue": {
     "placeholders": {
-      "date": { "type": "String" },
-      "time": { "type": "String" }
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
     }
   },
   "navToday": "Today",
@@ -191,7 +213,11 @@
   "rangeOrder": "The end time must be after the start time.",
   "clientsCanBook": "Clients can book: {hours}",
   "@clientsCanBook": {
-    "placeholders": { "hours": { "type": "String" } }
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
   },
   "nothingToBook": "Clients cannot book on that day.",
   "shiftHint": "Clients can book only inside these hours, while the salon is open.",
@@ -216,7 +242,11 @@
   "dashboardRevenue": "Collected",
   "pendingBadge": "{count} pending",
   "@pendingBadge": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "editBooking": "Edit",
   "changeBarber": "Stylist",
@@ -233,18 +263,25 @@
   "hoursTo": "Closes",
   "hoursOpenHint": "The salon is open",
   "hoursClosedHint": "The salon is closed",
-  "closedNow": "Closed now",
   "closedDay": "Closed",
   "seeDetails": "See details",
   "hoursDetailsTitle": "Hours details",
   "todayLabel": "Today",
   "openUntil": "Open until {time}",
   "@openUntil": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "opensAt": "Opens at {time}",
   "@opensAt": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "closedToday": "Closed today",
   "weekSchedule": "The week",
@@ -271,7 +308,11 @@
   "optionalPhone": "Phone (optional)",
   "salonBookings": "{count} appointments",
   "@salonBookings": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "servicesAdmin": "Services",
   "salonsAdmin": "Salon",
@@ -410,7 +451,11 @@
   "openScheduleHint": "Choose a free time. Reserved times cannot be selected.",
   "visitBusyHint": "This visit takes {minutes} min. The barber stays busy until it ends, so another client cannot take that time.",
   "@visitBusyHint": {
-    "placeholders": { "minutes": { "type": "int" } }
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "acceptBooking": "Accept",
   "bookingOpen": "Waiting for a barber",
@@ -439,7 +484,6 @@
   "joinOr": "or",
   "joinSubmit": "Continue",
   "salonReach": "The salon",
-  "callSalon": "Call",
   "messageWhatsapp": "WhatsApp",
   "followFacebook": "Facebook",
   "followInstagram": "Instagram",
@@ -454,7 +498,6 @@
   "ordersToday": "Today's orders",
   "seeAllOrders": "All orders",
   "orderStatus": "Status",
-  "noteLabel": "Note",
   "mapMyPosition": "My position",
   "mapZoomIn": "Zoom in",
   "mapZoomOut": "Zoom out",
@@ -494,5 +537,16 @@
   "forgotPassword": "Forgot password?",
   "forgotPasswordBody": "Ask an administrator to reset your password.",
   "authGranted": "Authentication granted.",
-  "authDenied": "Authentication denied."
+  "authDenied": "Authentication denied.",
+  "chatTitle": "Chat",
+  "chatOpenWithBarber": "Message my stylist",
+  "chatOpenWithClient": "Message the client",
+  "chatEmpty": "No messages yet. Write the first one!",
+  "chatInputHint": "Your message…",
+  "chatSend": "Send",
+  "navMessages": "Messages",
+  "conversationsEmptyTitle": "No conversations",
+  "conversationsEmptyStaff": "Messages from your clients will appear here.",
+  "conversationsEmptyClient": "Message your stylist from your booking and the chat will appear here.",
+  "unreadMessages": "{count, plural, =1{1 unread message} other{{count} unread messages}}"
 }

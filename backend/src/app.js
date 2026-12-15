@@ -10,6 +10,7 @@ const authRoutes = require('./routes/auth');
 const publicRoutes = require('./routes/public');
 const meRoutes = require('./routes/me');
 const adminRoutes = require('./routes/admin');
+const chatRoutes = require('./routes/chat');
 const { fail, ok } = require('./utils/http');
 const pkg = require('../package.json');
 
@@ -71,6 +72,9 @@ function createApp() {
     }));
   });
 
+  // Mounted before the global limiter: chat polling has its own limiter.
+  app.use('/api/chat', chatRoutes);
+
   app.use(globalLimiter);
 
   app.get('/health', (req, res) => {
@@ -89,4 +93,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, corsOptions };

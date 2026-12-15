@@ -74,7 +74,12 @@ class SbPillNav extends StatelessWidget {
               items: [
                 for (final item in items)
                   BottomNavyBarItem(
-                    icon: Icon(item.icon),
+                    icon: Badge(
+                      isLabelVisible: item.badge > 0,
+                      backgroundColor: colors.clay,
+                      label: Text(item.badge > 99 ? '99+' : '${item.badge}'),
+                      child: Icon(item.icon),
+                    ),
                     title: Text(
                       item.label,
                       maxLines: 1,

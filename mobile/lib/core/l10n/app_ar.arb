@@ -69,7 +69,7 @@
   "greetingEvening": "مساء الخير",
   "reserve": "احجز",
   "openNow": "مفتوح الآن",
-  "closedNow": "مغلق",
+  "closedNow": "مغلق الآن",
   "callSalon": "اتصال",
   "continueAction": "متابعة",
   "confirmBooking": "تأكيد",
@@ -82,7 +82,7 @@
   "evening": "مساءً",
   "noSlotsTitle": "لا مواعيد",
   "noSlotsBody": "لا يوجد موعد حر في هذا اليوم.",
-  "noteLabel": "ملاحظة (اختياري)",
+  "noteLabel": "ملاحظة",
   "payAtSalon": "الدفع في الصالون",
   "slotTaken": "أُخذ هذا الموعد للتو. اختر وقتاً آخر.",
   "successTitle": "تم الحجز",
@@ -185,8 +185,8 @@
   "nameFr": "الاسم بالفرنسية",
   "nameEn": "الاسم بالإنجليزية",
   "nameAr": "الاسم بالعربية",
-  "priceLabel": "السعر (د.ت)",
-  "durationLabel": "المدة (د)",
+  "priceLabel": "السعر",
+  "durationLabel": "المدة",
   "activeLabel": "مفعّلة",
   "editSalon": "تعديل الصالون",
   "openingHours": "أوقات العمل",
@@ -194,18 +194,25 @@
   "hoursTo": "الإغلاق",
   "hoursOpenHint": "الصالون مفتوح",
   "hoursClosedHint": "الصالون مغلق",
-  "closedNow": "مغلق الآن",
   "closedDay": "مغلق",
   "seeDetails": "عرض التفاصيل",
   "hoursDetailsTitle": "تفاصيل الأوقات",
   "todayLabel": "اليوم",
   "openUntil": "مفتوح حتى {time}",
   "@openUntil": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "opensAt": "يفتح عند {time}",
   "@opensAt": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "closedToday": "مغلق اليوم",
   "weekSchedule": "الأسبوع",
@@ -314,8 +321,6 @@
   "yourDetails": "بياناتك",
   "confirmReservation": "تأكيد الحجز",
   "servicesCountLabel": "الخدمات",
-  "durationLabel": "المدة",
-  "priceLabel": "السعر",
   "changeSalon": "تغيير",
   "chooseSalon": "اختر صالوناً",
   "dayLabel": "اليوم",
@@ -368,7 +373,11 @@
   "openScheduleHint": "اختر وقتاً متاحاً. الأوقات المحجوزة لا تُختار.",
   "visitBusyHint": "هذه الزيارة تستغرق {minutes} د. يبقى الحلاق مشغولاً حتى نهايتها، ولا يمكن لعميل آخر حجز هذا الوقت.",
   "@visitBusyHint": {
-    "placeholders": { "minutes": { "type": "int" } }
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "acceptBooking": "قبول",
   "bookingOpen": "بانتظار حلاق",
@@ -397,7 +406,6 @@
   "joinOr": "أو",
   "joinSubmit": "متابعة",
   "salonReach": "الصالون",
-  "callSalon": "اتصال",
   "messageWhatsapp": "واتساب",
   "followFacebook": "فيسبوك",
   "followInstagram": "إنستغرام",
@@ -412,7 +420,6 @@
   "ordersToday": "طلبات اليوم",
   "seeAllOrders": "كل الطلبات",
   "orderStatus": "الحالة",
-  "noteLabel": "ملاحظة",
   "mapMyPosition": "موقعي",
   "mapZoomIn": "تكبير",
   "mapZoomOut": "تصغير",
@@ -452,5 +459,16 @@
   "forgotPassword": "هل نسيت كلمة المرور؟",
   "forgotPasswordBody": "اطلب من المسؤول إعادة تعيين كلمة المرور.",
   "authGranted": "تم منح المصادقة.",
-  "authDenied": "تم رفض المصادقة."
+  "authDenied": "تم رفض المصادقة.",
+  "chatTitle": "المحادثة",
+  "chatOpenWithBarber": "راسلي مصففتي",
+  "chatOpenWithClient": "مراسلة الزبونة",
+  "chatEmpty": "لا توجد رسائل بعد. اكتبي الرسالة الأولى!",
+  "chatInputHint": "رسالتك…",
+  "chatSend": "إرسال",
+  "navMessages": "الرسائل",
+  "conversationsEmptyTitle": "لا توجد محادثات",
+  "conversationsEmptyStaff": "ستظهر هنا رسائل زبوناتك.",
+  "conversationsEmptyClient": "راسلي مصففتك من حجزك وستظهر المحادثة هنا.",
+  "unreadMessages": "{count, plural, =1{رسالة واحدة غير مقروءة} other{{count} رسائل غير مقروءة}}"
 }

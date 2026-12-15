@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/widgets/navigation_chrome.dart';
 import '../../core/widgets/sb_pill_nav.dart';
+import '../chat/conversations.dart';
+import '../chat/conversations_screen.dart';
 import '../settings/settings_screen.dart';
 import 'client_history_screen.dart';
 import 'client_home_screen.dart';
@@ -14,7 +16,8 @@ class ClientShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final index = ref.watch(clientTabProvider).clamp(0, 2);
+    final index = ref.watch(clientTabProvider).clamp(0, 3);
+    final unread = ref.watch(unreadChatCountProvider);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -31,6 +34,7 @@ class ClientShell extends ConsumerWidget {
           children: const [
             ClientHomeScreen(),
             ClientHistoryScreen(),
+            ConversationsScreen(),
             SettingsScreen(embedded: true),
           ],
         ),
@@ -41,6 +45,11 @@ class ClientShell extends ConsumerWidget {
           items: [
             SbNavItem(icon: Icons.home_rounded, label: l10n.navHome),
             SbNavItem(icon: Icons.history_rounded, label: l10n.navHistory),
+            SbNavItem(
+              icon: Icons.forum_rounded,
+              label: l10n.navMessages,
+              badge: unread,
+            ),
             SbNavItem(icon: Icons.settings_rounded, label: l10n.settingsTitle),
           ],
         ),

@@ -2733,6 +2733,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Authentification refusée.'**
   String get authDenied;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion'**
+  String get chatTitle;
+
+  /// No description provided for @chatOpenWithBarber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire à ma coiffeuse'**
+  String get chatOpenWithBarber;
+
+  /// No description provided for @chatOpenWithClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire à la cliente'**
+  String get chatOpenWithClient;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message pour l\'instant. Écrivez le premier !'**
+  String get chatEmpty;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message…'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get chatSend;
+
+  /// No description provided for @navMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get navMessages;
+
+  /// No description provided for @conversationsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune discussion'**
+  String get conversationsEmptyTitle;
+
+  /// No description provided for @conversationsEmptyStaff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages de vos clientes apparaîtront ici.'**
+  String get conversationsEmptyStaff;
+
+  /// No description provided for @conversationsEmptyClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez à votre coiffeuse depuis votre réservation : la discussion apparaîtra ici.'**
+  String get conversationsEmptyClient;
+
+  /// No description provided for @unreadMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 message non lu} other{{count} messages non lus}}'**
+  String unreadMessages(int count);
 }
 
 class _AppLocalizationsDelegate

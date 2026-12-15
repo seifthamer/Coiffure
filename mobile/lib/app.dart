@@ -9,6 +9,7 @@ import 'core/network/dio_client.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/server_status_screens.dart';
+import 'features/chat/chat_notifications.dart';
 import 'features/settings/preferences.dart';
 import 'router/app_router.dart';
 
@@ -61,6 +62,7 @@ class SuperBarberApp extends ConsumerWidget {
       );
     }
     final router = ref.watch(appRouterProvider);
+    ref.watch(chatNotificationsProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,

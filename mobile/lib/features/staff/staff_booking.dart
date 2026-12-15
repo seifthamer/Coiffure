@@ -25,6 +25,7 @@ class StaffBooking {
     this.instagram = '',
     required this.status,
     required this.note,
+    this.source = 'app',
   });
 
   final String id;
@@ -49,6 +50,9 @@ class StaffBooking {
   final String instagram;
   final String status;
   final String note;
+
+  /// `app` for bookings a client made in the app, `walk_in` otherwise.
+  final String source;
 
   bool get isOpen => employeeId.isEmpty;
 
@@ -111,6 +115,7 @@ class StaffBooking {
       instagram: '${clientMap['instagram'] ?? ''}',
       status: '${json['status'] ?? ''}',
       note: '${json['note'] ?? ''}',
+      source: '${json['source'] ?? 'app'}',
     );
   }
 }

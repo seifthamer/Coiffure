@@ -1373,4 +1373,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authDenied => 'تم رفض المصادقة.';
+
+  @override
+  String get chatTitle => 'المحادثة';
+
+  @override
+  String get chatOpenWithBarber => 'راسلي مصففتي';
+
+  @override
+  String get chatOpenWithClient => 'مراسلة الزبونة';
+
+  @override
+  String get chatEmpty => 'لا توجد رسائل بعد. اكتبي الرسالة الأولى!';
+
+  @override
+  String get chatInputHint => 'رسالتك…';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String get navMessages => 'الرسائل';
+
+  @override
+  String get conversationsEmptyTitle => 'لا توجد محادثات';
+
+  @override
+  String get conversationsEmptyStaff => 'ستظهر هنا رسائل زبوناتك.';
+
+  @override
+  String get conversationsEmptyClient =>
+      'راسلي مصففتك من حجزك وستظهر المحادثة هنا.';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسائل غير مقروءة',
+      one: 'رسالة واحدة غير مقروءة',
+    );
+    return '$_temp0';
+  }
 }

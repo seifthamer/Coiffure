@@ -16,5 +16,7 @@ function buildLimiter(limit) {
 const globalLimiter = buildLimiter(100);
 const authLimiter = buildLimiter(10);
 const publicBookingLimiter = buildLimiter(10);
+// The chat screen polls every few seconds, so it gets its own, larger budget.
+const chatLimiter = buildLimiter(1500);
 
-module.exports = { globalLimiter, authLimiter, publicBookingLimiter };
+module.exports = { globalLimiter, authLimiter, publicBookingLimiter, chatLimiter };

@@ -5,6 +5,8 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/navigation_chrome.dart';
 import '../../core/widgets/sb_pill_nav.dart';
+import '../chat/conversations.dart';
+import '../chat/conversations_screen.dart';
 import 'availability_screen.dart';
 import 'calendar_screen.dart';
 import 'profile_screen.dart';
@@ -24,6 +26,7 @@ class _EmployeeShellState extends ConsumerState<EmployeeShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final unread = ref.watch(unreadChatCountProvider);
     return RoleRootScope(
       confirmLeave: true,
       child: Scaffold(
@@ -32,6 +35,7 @@ class _EmployeeShellState extends ConsumerState<EmployeeShell> {
           children: const [
             TodayScreen(),
             CalendarScreen(),
+            ConversationsScreen(),
             AvailabilityScreen(),
             ProfileScreen(),
           ],
@@ -49,6 +53,11 @@ class _EmployeeShellState extends ConsumerState<EmployeeShell> {
             SbNavItem(
               icon: Icons.calendar_month_rounded,
               label: l10n.navCalendar,
+            ),
+            SbNavItem(
+              icon: Icons.forum_rounded,
+              label: l10n.navMessages,
+              badge: unread,
             ),
             SbNavItem(
               icon: Icons.schedule_rounded,

@@ -32,6 +32,7 @@ const bookingSchema = new mongoose.Schema(
     },
     locationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Location', required: true },
     employeeId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    clientUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     serviceIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service', required: true }],
     servicesSnapshot: { type: [snapshotSchema], required: true },
     date: { type: String, required: true, match: ISO_DATE },

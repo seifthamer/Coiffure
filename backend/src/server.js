@@ -1,11 +1,17 @@
 const env = require('./config/env');
 const { connectDb } = require('./config/db');
-const { createApp } = require('./app');
+const http = require('http');
+const { createApp, corsOptions } = require('./app');
+const { attachRealtime } = require('./realtime/io');
+const { getMessaging } = require('./services/pushService');
 
 async function main() {
   await connectDb();
   const app = createApp();
-  app.listen(env.port, () => {
+  const server = http.createServer(app);
+  attachRealtime(server, corsOptions());
+  getMessaging();
+  server.listen(env.port, () => {
     console.log(`Super Barber API listening on http://localhost:${env.port}`);
   });
 }

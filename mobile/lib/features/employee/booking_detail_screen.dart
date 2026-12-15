@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/sb_button.dart';
 import '../../core/widgets/sb_card.dart';
+import '../chat/chat_screen.dart';
 import '../client_booking/booking_format.dart';
 import '../staff/staff_actions.dart';
 import '../staff/staff_booking.dart';
@@ -112,6 +113,15 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
               booking: booking,
               onUpdated: (next) => setState(() => booking = next),
             ),
+            if (booking.source == 'app') ...[
+              const SizedBox(height: AppSpace.sm),
+              SbButton(
+                label: l10n.chatOpenWithClient,
+                variant: SbButtonVariant.secondary,
+                onPressed: () =>
+                    openBookingChat(context, booking.id, booking.clientLabel),
+              ),
+            ],
             if (booking.mapLink.isNotEmpty) ...[
               const SizedBox(height: AppSpace.sm),
               SbButton(

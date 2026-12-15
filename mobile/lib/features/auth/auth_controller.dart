@@ -6,6 +6,13 @@ import '../../core/network/dio_client.dart';
 import '../../core/storage/token_storage.dart';
 import 'auth_repository.dart';
 
+/// Work to do just before signing out, while the session still works.
+class LogoutHooks {
+  final hooks = <Future<void> Function()>[];
+}
+
+final logoutHooksProvider = Provider<LogoutHooks>((ref) => LogoutHooks());
+
 class AuthState {
   const AuthState({this.user, this.ready = false});
 
@@ -138,6 +145,12 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    // Runs while the access token is still valid, e.g. to stop push.
+    for (final hook in ref.read(logoutHooksProvider).hooks) {
+      try {
+        await hook();
+      } catch (_) {}
+    }
     final refresh = await _storage.readRefresh();
     try {
       if (refresh != null && refresh.isNotEmpty) {

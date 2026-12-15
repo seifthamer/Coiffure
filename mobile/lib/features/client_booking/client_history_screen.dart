@@ -12,6 +12,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/sb_button.dart';
 import '../../core/widgets/sb_refresh.dart';
 import '../../core/widgets/sb_toast.dart';
+import '../chat/chat_screen.dart';
 import '../staff/staff_actions.dart';
 import 'booking_flow.dart';
 import 'booking_format.dart';
@@ -82,6 +83,18 @@ class _ClientHistoryScreenState extends ConsumerState<ClientHistoryScreen> {
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: context.colors.brass),
                 ),
+                if (booking.id.isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.md),
+                  SbButton(
+                    label: l10n.chatOpenWithBarber,
+                    variant: SbButtonVariant.secondary,
+                    onPressed: () => openBookingChat(
+                      context,
+                      booking.id,
+                      booking.employeeName,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpace.md),
                 SbButton(
                   label: l10n.newBooking,

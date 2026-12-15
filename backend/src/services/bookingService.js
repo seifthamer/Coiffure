@@ -114,6 +114,7 @@ async function buildBookingDoc(input) {
   return {
     locationId: input.locationId,
     employeeId: input.employeeId || null,
+    clientUserId: input.clientUserId || null,
     serviceIds: input.serviceIds,
     servicesSnapshot: services.map((service) => ({
       name: {
@@ -155,6 +156,7 @@ async function createPublicBooking(input, user) {
   const booking = await reserve(await buildBookingDoc({
     ...input,
     employeeId: String(employee._id),
+    clientUserId: user._id,
     source: 'app',
     client: {
       name: user.fullName,
