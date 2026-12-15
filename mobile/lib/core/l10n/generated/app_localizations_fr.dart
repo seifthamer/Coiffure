@@ -1411,6 +1411,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatSend => 'Envoyer';
 
   @override
+  String get chatEmoji => 'Émojis';
+
+  @override
+  String get chatAttach => 'Joindre un document';
+
+  @override
+  String get chatRecord => 'Enregistrer un vocal';
+
+  @override
+  String get chatRecording => 'Enregistrement…';
+
+  @override
+  String get chatCancelRecording => 'Annuler l\'enregistrement';
+
+  @override
+  String get chatSendVoice => 'Envoyer le vocal';
+
+  @override
+  String get chatVoiceMessage => 'Message vocal';
+
+  @override
+  String get chatPlay => 'Écouter';
+
+  @override
+  String get chatPause => 'Pause';
+
+  @override
+  String get chatMicDenied =>
+      'Autorisez l\'accès au micro pour envoyer un vocal.';
+
+  @override
+  String get chatRecordFailed =>
+      'Impossible d\'enregistrer un vocal sur cet appareil.';
+
+  @override
+  String get chatOpenFileFailed =>
+      'Impossible d\'ouvrir ce fichier sur cet appareil.';
+
+  @override
+  String get chatDownload => 'Télécharger';
+
+  @override
+  String get chatUploading => 'Envoi…';
+
+  @override
+  String get errorFileTooLarge => 'Le fichier dépasse 10 Mo.';
+
+  @override
+  String get errorFileType => 'Ce type de fichier n\'est pas accepté.';
+
+  @override
   String get navMessages => 'Messages';
 
   @override

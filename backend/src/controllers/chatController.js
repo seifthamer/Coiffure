@@ -17,6 +17,33 @@ async function send(req, res) {
   res.status(201).json(ok({ message }));
 }
 
+async function sendAttachment(req, res) {
+  const { params, body } = req.validated;
+  const message = await chat.sendAttachment(req.user, params.id, {
+    kind: body.kind,
+    text: body.text,
+    durationMs: body.durationMs,
+    upload: req.file,
+  });
+  res.status(201).json(ok({ message }));
+}
+
+async function download(req, res, next) {
+  const { attachment, stream } = await chat.openAttachment(req.user, req.validated.params.fileId);
+  res.setHeader('Content-Type', attachment.mimeType);
+  res.setHeader('Content-Length', String(attachment.size));
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename*=UTF-8''${encodeURIComponent(attachment.name)}`,
+  );
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  stream.on('error', (err) => {
+    if (res.headersSent) res.destroy(err);
+    else next(err);
+  });
+  stream.pipe(res);
+}
+
 async function read(req, res) {
   const lastReadAt = await chat.markRead(req.user, req.validated.params.id);
   res.json(ok({ lastReadAt: lastReadAt.toISOString() }));
@@ -37,6 +64,8 @@ module.exports = {
   conversations,
   messages,
   send,
+  sendAttachment,
+  download,
   read,
   registerDevice,
   unregisterDevice,

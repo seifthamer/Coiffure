@@ -168,12 +168,9 @@ class _Body extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Hero(
-                    tag: 'booking-${booking.id}',
-                    child: Text(
-                      '${booking.startTime}–${booking.endTime}',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+                  Text(
+                    '${booking.startTime}–${booking.endTime}',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   if (booking.date.isNotEmpty)
                     Text(

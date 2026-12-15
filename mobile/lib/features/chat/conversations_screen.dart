@@ -26,8 +26,7 @@ class ConversationsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final rows = ref.watch(conversationsProvider);
     final isClient = ref.watch(authControllerProvider).user?.role == 'client';
-    Future<void> reload() =>
-        ref.read(conversationsProvider.notifier).reload();
+    Future<void> reload() => ref.read(conversationsProvider.notifier).reload();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navMessages)),
       body: rows.when(
@@ -84,7 +83,8 @@ class _ConversationTile extends StatelessWidget {
     final name = peer.trim().isEmpty ? conversation.code : peer;
     final unread = conversation.unreadCount;
     final last = conversation.lastMessage;
-    final subtitle = '${formatIsoDate(conversation.date, language)} · '
+    final subtitle =
+        '${formatIsoDate(conversation.date, language)} · '
         '${conversation.startTime} · ${conversation.code}';
     return ListTile(
       contentPadding: const EdgeInsetsDirectional.symmetric(
@@ -114,7 +114,7 @@ class _ConversationTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  last.text,
+                  last.isVoice ? '🎤 ${l10n.chatVoiceMessage}' : last.preview,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodyMedium?.copyWith(

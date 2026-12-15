@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,8 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/sb_toast.dart';
 import '../auth/auth_controller.dart';
+import 'chat_attachments.dart';
+import 'chat_composer.dart';
 import 'chat_notifications.dart';
 import 'chat_realtime.dart';
 import 'chat_repository.dart';
@@ -42,6 +45,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Live messages come over the socket. This poll only catches up when the
   /// socket is down.
   static const _pollEvery = Duration(seconds: 15);
+
+  /// Must match the server's allowlist (backend/src/services/chatFiles.js).
+  static const _documentExtensions = [
+    'pdf',
+    'doc',
+    'docx',
+    'xls',
+    'xlsx',
+    'ppt',
+    'pptx',
+    'odt',
+    'txt',
+    'csv',
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'heic',
+    'gif',
+    'm4a',
+    'aac',
+    'mp3',
+    'ogg',
+    'opus',
+    'wav',
+  ];
+  static const _maxFileBytes = 10 * 1024 * 1024;
 
   final _input = TextEditingController();
   final _scroll = ScrollController();
@@ -185,6 +215,71 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  Future<void> _sendVoice(VoiceNote note) {
+    return _upload(
+      () => _repo.sendAttachment(
+        widget.bookingId,
+        kind: 'audio',
+        fileName: note.fileName,
+        path: note.path,
+        bytes: note.bytes,
+        durationMs: note.durationMs,
+      ),
+    );
+  }
+
+  Future<void> _pickDocument() async {
+    final l10n = AppLocalizations.of(context);
+    final PlatformFile? file;
+    try {
+      file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: _documentExtensions,
+      );
+    } catch (_) {
+      if (mounted) {
+        showSbToast(context, l10n.errorGeneric, kind: SbToastKind.error);
+      }
+      return;
+    }
+    if (file == null || !mounted) return;
+    final size = await file.length();
+    if (!mounted) return;
+    if (size != null && size > _maxFileBytes) {
+      showSbToast(context, l10n.errorFileTooLarge, kind: SbToastKind.error);
+      return;
+    }
+    final path = file.path;
+    final bytes = path == null ? await file.readAsBytes() : null;
+    await _upload(
+      () => _repo.sendAttachment(
+        widget.bookingId,
+        kind: 'file',
+        fileName: file!.name,
+        path: path,
+        bytes: bytes,
+      ),
+    );
+  }
+
+  Future<void> _upload(Future<ChatMessage> Function() send) async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      final message = await send();
+      if (mounted) _merge([message]);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      showSbToast(
+        context,
+        apiErrorText(AppLocalizations.of(context), error),
+        kind: SbToastKind.error,
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
@@ -210,12 +305,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         child: Column(
           children: [
             Expanded(child: _body(l10n, myId)),
-            _Composer(
+            ChatComposer(
               controller: _input,
               sending: _sending,
-              hint: l10n.chatInputHint,
-              sendLabel: l10n.chatSend,
-              onSend: _sendMessage,
+              onSendText: _sendMessage,
+              onSendVoice: _sendVoice,
+              onPickDocument: _pickDocument,
             ),
           ],
         ),
@@ -296,10 +391,29 @@ class _Bubble extends StatelessWidget {
                   message.senderName,
                   style: text.labelMedium?.copyWith(color: colors.brass),
                 ),
-              Text(
-                message.text,
-                style: text.bodyLarge?.copyWith(color: foreground),
-              ),
+              if (message.isVoice)
+                VoiceNotePlayer(
+                  attachment: message.attachment!,
+                  foreground: foreground,
+                )
+              else if (message.isFile)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 4, bottom: 2),
+                  child: message.attachment!.isImage
+                      ? ImageAttachment(
+                          attachment: message.attachment!,
+                          foreground: foreground,
+                        )
+                      : DocumentTile(
+                          attachment: message.attachment!,
+                          foreground: foreground,
+                        ),
+                ),
+              if (message.text.isNotEmpty)
+                Text(
+                  message.text,
+                  style: text.bodyLarge?.copyWith(color: foreground),
+                ),
               Text(
                 time,
                 style: text.bodySmall?.copyWith(
@@ -309,74 +423,6 @@ class _Bubble extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.controller,
-    required this.sending,
-    required this.hint,
-    required this.sendLabel,
-    required this.onSend,
-  });
-
-  final TextEditingController controller;
-  final bool sending;
-  final String hint;
-  final String sendLabel;
-  final VoidCallback onSend;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpace.sm,
-        AppSpace.xs,
-        AppSpace.xs,
-        AppSpace.xs,
-      ),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: colors.mist)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              minLines: 1,
-              maxLines: 4,
-              maxLength: 1000,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
-              decoration: InputDecoration(
-                hintText: hint,
-                counterText: '',
-                filled: true,
-                fillColor: colors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.control),
-                  borderSide: BorderSide(color: colors.mist),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpace.xs),
-          IconButton.filled(
-            tooltip: sendLabel,
-            onPressed: sending ? null : onSend,
-            icon: sending
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send_rounded),
-          ),
-        ],
       ),
     );
   }

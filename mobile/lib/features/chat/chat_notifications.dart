@@ -107,7 +107,7 @@ class ChatNotifications {
     await _plugin.show(
       id: incoming.bookingId.hashCode & 0x7fffffff,
       title: title,
-      body: incoming.message.text,
+      body: incoming.message.preview,
       notificationDetails: const NotificationDetails(
         android: _channel,
         iOS: DarwinNotificationDetails(),

@@ -29,6 +29,8 @@ String apiErrorText(AppLocalizations l10n, Object error) {
       'ACCOUNT_IN_USE' => l10n.errorAccountInUse,
       'ALREADY_ACCEPTED' => l10n.errorAlreadyAccepted,
       'FORBIDDEN' => l10n.errorForbidden,
+      'FILE_TOO_LARGE' || 'PAYLOAD_TOO_LARGE' => l10n.errorFileTooLarge,
+      'FILE_TYPE_NOT_ALLOWED' => l10n.errorFileType,
       _ => l10n.errorGeneric,
     };
   }

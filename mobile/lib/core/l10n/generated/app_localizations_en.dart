@@ -1405,6 +1405,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSend => 'Send';
 
   @override
+  String get chatEmoji => 'Emoji';
+
+  @override
+  String get chatAttach => 'Attach a document';
+
+  @override
+  String get chatRecord => 'Record a voice message';
+
+  @override
+  String get chatRecording => 'Recording…';
+
+  @override
+  String get chatCancelRecording => 'Cancel recording';
+
+  @override
+  String get chatSendVoice => 'Send voice message';
+
+  @override
+  String get chatVoiceMessage => 'Voice message';
+
+  @override
+  String get chatPlay => 'Play';
+
+  @override
+  String get chatPause => 'Pause';
+
+  @override
+  String get chatMicDenied =>
+      'Allow microphone access to send a voice message.';
+
+  @override
+  String get chatRecordFailed =>
+      'Voice recording isn\'t available on this device.';
+
+  @override
+  String get chatOpenFileFailed => 'This file can\'t be opened on this device.';
+
+  @override
+  String get chatDownload => 'Download';
+
+  @override
+  String get chatUploading => 'Sending…';
+
+  @override
+  String get errorFileTooLarge => 'The file is larger than 10 MB.';
+
+  @override
+  String get errorFileType => 'This file type isn\'t accepted.';
+
+  @override
   String get navMessages => 'Messages';
 
   @override

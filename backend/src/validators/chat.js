@@ -22,6 +22,25 @@ const sendMessage = z.object({
   query: z.object({}).strip(),
 });
 
+// Multipart fields arrive as strings; the file itself is checked by the service.
+const sendAttachment = z.object({
+  body: z
+    .object({
+      kind: z.enum(['audio', 'file']),
+      text: z.string().trim().max(1000).optional(),
+      durationMs: z.coerce.number().int().min(0).max(60 * 60 * 1000).optional(),
+    })
+    .strip(),
+  params: z.object({ id: objectId }).strip(),
+  query: z.object({}).strip(),
+});
+
+const fileParams = z.object({
+  body: z.object({}).strip(),
+  params: z.object({ fileId: objectId }).strip(),
+  query: z.object({}).strip(),
+});
+
 const bookingParams = z.object({
   body: z.object({}).strip(),
   params: z.object({ id: objectId }).strip(),
@@ -48,6 +67,8 @@ const deviceRemoveBody = z.object({
 module.exports = {
   listMessages,
   sendMessage,
+  sendAttachment,
+  fileParams,
   bookingParams,
   deviceBody,
   deviceRemoveBody,

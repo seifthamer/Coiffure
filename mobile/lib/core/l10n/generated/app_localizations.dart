@@ -2770,6 +2770,102 @@ abstract class AppLocalizations {
   /// **'Envoyer'**
   String get chatSend;
 
+  /// No description provided for @chatEmoji.
+  ///
+  /// In fr, this message translates to:
+  /// **'Émojis'**
+  String get chatEmoji;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre un document'**
+  String get chatAttach;
+
+  /// No description provided for @chatRecord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un vocal'**
+  String get chatRecord;
+
+  /// No description provided for @chatRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement…'**
+  String get chatRecording;
+
+  /// No description provided for @chatCancelRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'enregistrement'**
+  String get chatCancelRecording;
+
+  /// No description provided for @chatSendVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le vocal'**
+  String get chatSendVoice;
+
+  /// No description provided for @chatVoiceMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get chatVoiceMessage;
+
+  /// No description provided for @chatPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter'**
+  String get chatPlay;
+
+  /// No description provided for @chatPause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get chatPause;
+
+  /// No description provided for @chatMicDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez l\'accès au micro pour envoyer un vocal.'**
+  String get chatMicDenied;
+
+  /// No description provided for @chatRecordFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer un vocal sur cet appareil.'**
+  String get chatRecordFailed;
+
+  /// No description provided for @chatOpenFileFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir ce fichier sur cet appareil.'**
+  String get chatOpenFileFailed;
+
+  /// No description provided for @chatDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get chatDownload;
+
+  /// No description provided for @chatUploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi…'**
+  String get chatUploading;
+
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier dépasse 10 Mo.'**
+  String get errorFileTooLarge;
+
+  /// No description provided for @errorFileType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce type de fichier n\'est pas accepté.'**
+  String get errorFileType;
+
   /// No description provided for @navMessages.
   ///
   /// In fr, this message translates to:

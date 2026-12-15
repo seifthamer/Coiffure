@@ -1393,6 +1393,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatSend => 'إرسال';
 
   @override
+  String get chatEmoji => 'الرموز التعبيرية';
+
+  @override
+  String get chatAttach => 'إرفاق مستند';
+
+  @override
+  String get chatRecord => 'تسجيل رسالة صوتية';
+
+  @override
+  String get chatRecording => 'جارٍ التسجيل…';
+
+  @override
+  String get chatCancelRecording => 'إلغاء التسجيل';
+
+  @override
+  String get chatSendVoice => 'إرسال الرسالة الصوتية';
+
+  @override
+  String get chatVoiceMessage => 'رسالة صوتية';
+
+  @override
+  String get chatPlay => 'تشغيل';
+
+  @override
+  String get chatPause => 'إيقاف مؤقت';
+
+  @override
+  String get chatMicDenied =>
+      'اسمحي بالوصول إلى الميكروفون لإرسال رسالة صوتية.';
+
+  @override
+  String get chatRecordFailed => 'تعذّر تسجيل رسالة صوتية على هذا الجهاز.';
+
+  @override
+  String get chatOpenFileFailed => 'لا يمكن فتح هذا الملف على هذا الجهاز.';
+
+  @override
+  String get chatDownload => 'تنزيل';
+
+  @override
+  String get chatUploading => 'جارٍ الإرسال…';
+
+  @override
+  String get errorFileTooLarge => 'حجم الملف يتجاوز 10 ميغابايت.';
+
+  @override
+  String get errorFileType => 'نوع الملف هذا غير مقبول.';
+
+  @override
   String get navMessages => 'الرسائل';
 
   @override

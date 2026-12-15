@@ -62,6 +62,24 @@ function truncate(text, max) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
+function formatDuration(ms) {
+  const seconds = Math.max(0, Math.round((ms || 0) / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** Notification text. Attachments get an icon so it reads in any language. */
+function previewText(message) {
+  if (message.kind === 'audio') {
+    const length = message.attachment?.durationMs ? ` ${formatDuration(message.attachment.durationMs)}` : '';
+    return `🎤${length}`;
+  }
+  if (message.kind === 'file') {
+    const name = message.attachment?.name || '';
+    return message.text ? `📎 ${name} · ${message.text}` : `📎 ${name}`;
+  }
+  return message.text;
+}
+
 /**
  * Sends a chat message as a push notification to the given users' devices.
  * Never throws: a failed push must not fail the chat message itself.
@@ -77,7 +95,7 @@ async function pushChatMessage(userIds, message) {
       tokens,
       notification: {
         title: message.senderName || 'Message',
-        body: truncate(message.text, 180),
+        body: truncate(previewText(message), 180),
       },
       data: {
         type: 'chat',
@@ -117,6 +135,7 @@ module.exports = {
   registerDevice,
   unregisterDevice,
   pushChatMessage,
+  previewText,
   getMessaging,
   setMessagingForTests,
 };
