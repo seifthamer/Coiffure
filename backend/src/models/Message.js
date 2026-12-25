@@ -19,7 +19,7 @@ const messageSchema = new mongoose.Schema(
     senderId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     senderRole: { type: String, enum: ['client', 'employee', 'admin'], required: true },
     senderName: { type: String, trim: true, maxlength: 80, default: '' },
-    kind: { type: String, enum: ['text', 'audio', 'file'], default: 'text' },
+    kind: { type: String, enum: ['text', 'audio', 'file', 'image', 'voice'], default: 'text' },
     // Required for text messages; an optional caption for files.
     text: {
       type: String,
@@ -34,6 +34,9 @@ const messageSchema = new mongoose.Schema(
       },
     },
     attachment: { type: attachmentSchema, default: null },
+    mediaName: { type: String, trim: true, maxlength: 80, default: '' },
+    mediaMime: { type: String, trim: true, maxlength: 80, default: '' },
+    durationMs: { type: Number, min: 0, max: 60000, default: 0 },
   },
   { timestamps: true },
 );

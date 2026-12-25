@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 
 class TimeChip extends StatelessWidget {
@@ -21,7 +22,7 @@ class TimeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final active = enabled;
-    final fill = selected ? colors.brass : colors.surface;
+    final fill = selected ? null : colors.surface;
     final border = selected
         ? colors.brass
         : active
@@ -39,29 +40,36 @@ class TimeChip extends StatelessWidget {
       selected: selected,
       label: time,
       child: Material(
-        color: fill,
+        color: colors.surface.withValues(alpha: 0),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(color: border, width: 1.5),
         ),
-        child: InkWell(
-          borderRadius: radius,
-          onTap: active ? onTap : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppLayout.minTarget),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.xs,
-                vertical: AppSpace.xs,
-              ),
-              child: Center(
-                child: Text(
-                  time,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(color: label),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            gradient: selected ? AppPalette.goldGradient : null,
+            color: fill,
+          ),
+          child: InkWell(
+            borderRadius: radius,
+            onTap: active ? onTap : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppLayout.minTarget),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.xs,
+                  vertical: AppSpace.xs,
+                ),
+                child: Center(
+                  child: Text(
+                    time,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelLarge?.copyWith(color: label),
+                  ),
                 ),
               ),
             ),

@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'صالون تصفيف الشعر';
+  String get appTitle => 'Halim Beauty Center';
 
   @override
   String get bookAppointment => 'احجز موعداً';
@@ -192,7 +192,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLanguage => 'تغيير اللغة';
 
   @override
-  String get logoLabel => 'شعار صالون تصفيف الشعر';
+  String get logoLabel => 'شعار Halim Beauty Center';
 
   @override
   String get showPassword => 'إظهار كلمة السر';
@@ -360,6 +360,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryBridal => 'العروس';
 
   @override
+  String get categoryPermanent => 'مكياج دائم وثقب';
+
+  @override
+  String get categoryCoiffure => 'كوافير';
+
+  @override
+  String get sectionHairStyling => 'تصفيف الشعر';
+
+  @override
+  String get sectionHairTreatments => 'علاجات الشعر';
+
+  @override
+  String get sectionHairCuts => 'قص وصبغ';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get sectionPiercing => 'ثقب';
+
+  @override
+  String get sectionPermanentMakeup => 'مكياج دائم';
+
+  @override
   String get noServices => 'لا خدمات في هذه الفئة.';
 
   @override
@@ -389,6 +413,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String priceFrom(String price) {
+    return 'ابتداءً من $price';
+  }
+
+  @override
+  String pricePerPiece(String price) {
+    return '$price / قطعة';
+  }
+
+  @override
+  String get priceFromLabel => 'سعر ابتدائي';
+
+  @override
+  String get pricePerPieceLabel => 'السعر للقطعة';
+
+  @override
   String durationMinutes(int count) {
     return '$count د';
   }
@@ -399,7 +439,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'صالون تصفيف الشعر';
+  String get calendarTitle => 'Halim Beauty Center';
 
   @override
   String calendarDetails(String code) {
@@ -463,6 +503,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get walkInSave => 'إضافة الزيارة';
+
+  @override
+  String get adminBookForClient => 'موعد لزبونة';
+
+  @override
+  String get adminBookForClientHint =>
+      'اختاري الصالون والموظفة والوقت والزبونة.';
+
+  @override
+  String get adminBookSave => 'إنشاء الموعد';
+
+  @override
+  String get adminBookCreated => 'تم إنشاء الموعد';
+
+  @override
+  String get adminClientSearch => 'ابحثي عن زبونة';
+
+  @override
+  String get noEmployeeHere => 'لا توجد موظفة نشطة في هذا الصالون.';
 
   @override
   String get save => 'حفظ';
@@ -570,6 +629,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addService => 'إضافة خدمة';
 
   @override
+  String get serviceTakePhoto => 'التقطي صورة';
+
+  @override
   String get editService => 'تعديل الخدمة';
 
   @override
@@ -580,6 +642,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nameAr => 'الاسم بالعربية';
+
+  @override
+  String get descriptionFr => 'الوصف بالفرنسية';
+
+  @override
+  String get descriptionEn => 'الوصف بالإنجليزية';
+
+  @override
+  String get descriptionAr => 'الوصف بالعربية';
 
   @override
   String get priceLabel => 'السعر';
@@ -638,6 +709,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmDelete => 'حذف هذا العنصر؟';
+
+  @override
+  String deleteCategory(String name) {
+    return 'حذف $name وكل خدماته؟';
+  }
 
   @override
   String get confirmStatus => 'تأكيد هذا التغيير؟';
@@ -1110,6 +1186,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get instagramLabel => 'إنستغرام (اختياري)';
 
   @override
+  String get tiktokLabel => 'تيك توك (اختياري)';
+
+  @override
   String get freeSlot => 'متاح';
 
   @override
@@ -1213,6 +1292,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get followInstagram => 'إنستغرام';
+
+  @override
+  String get followTiktok => 'تيك توك';
 
   @override
   String get mapGoogle => 'خرائط غوغل';
@@ -1405,6 +1487,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatRecording => 'جارٍ التسجيل…';
 
   @override
+  String chatRecordingTimed(String time) {
+    return 'تسجيل $time';
+  }
+
+  @override
   String get chatCancelRecording => 'إلغاء التسجيل';
 
   @override
@@ -1420,8 +1507,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatPause => 'إيقاف مؤقت';
 
   @override
-  String get chatMicDenied =>
-      'اسمحي بالوصول إلى الميكروفون لإرسال رسالة صوتية.';
+  String get chatPhoto => 'صورة';
+
+  @override
+  String get chatVoice => 'رسالة صوتية';
+
+  @override
+  String get chatCameraDenied => 'اسمحي بالكاميرا لإرسال صورة.';
+
+  @override
+  String get chatMicDenied => 'اسمحي بالميكروفون لإرسال رسالة صوتية.';
 
   @override
   String get chatRecordFailed => 'تعذّر تسجيل رسالة صوتية على هذا الجهاز.';
@@ -1436,6 +1531,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatUploading => 'جارٍ الإرسال…';
 
   @override
+  String get chatMediaFailed => 'تعذر إرسال الرسالة.';
+
+  @override
   String get errorFileTooLarge => 'حجم الملف يتجاوز 10 ميغابايت.';
 
   @override
@@ -1443,6 +1541,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navMessages => 'الرسائل';
+
+  @override
+  String get adminMessagesEmpty => 'لا توجد رسائل بين الزبونات والموظفات بعد.';
 
   @override
   String get conversationsEmptyTitle => 'لا توجد محادثات';

@@ -1,6 +1,23 @@
+const fs = require('fs');
+const path = require('path');
+const { z } = require('zod');
 const { ok } = require('../utils/http');
 const chat = require('../services/chatService');
 const push = require('../services/pushService');
+const { AppError } = require('../utils/errors');
+const {
+  mediaDir,
+  baseMime,
+  extensionFor,
+  looksLikeImage,
+  removeUpload,
+} = require('../middleware/chatUpload');
+
+const objectId = z.string().regex(/^[a-fA-F0-9]{24}$/);
+const mediaFields = z.object({
+  kind: z.enum(['image', 'voice']),
+  durationMs: z.coerce.number().int().min(0).max(60000).optional(),
+}).strip();
 
 async function conversations(req, res) {
   res.json(ok({ conversations: await chat.listConversations(req.user) }));
@@ -44,6 +61,49 @@ async function download(req, res, next) {
   stream.pipe(res);
 }
 
+async function sendMedia(req, res) {
+  const file = req.file;
+  try {
+    const bookingId = objectId.parse(req.params.id);
+    const body = mediaFields.parse(req.body || {});
+    if (!file) throw new AppError(400, 'VALIDATION_ERROR', 'File is required');
+    const mime = baseMime(file.mimetype);
+    const ext = extensionFor(body.kind, mime);
+    if (!ext) throw new AppError(400, 'VALIDATION_ERROR', 'This file cannot be sent');
+    if (body.kind === 'voice' && file.size > 2 * 1024 * 1024) {
+      throw new AppError(413, 'PAYLOAD_TOO_LARGE', 'Voice message is too large');
+    }
+    if (body.kind === 'image' && !looksLikeImage(file.path, mime)) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'This photo cannot be sent');
+    }
+    const stored = `${file.filename}${ext}`;
+    fs.renameSync(file.path, path.join(mediaDir, stored));
+    file.filename = stored;
+    file.path = path.join(mediaDir, stored);
+    file.mime = mime;
+    const message = await chat.sendMedia(req.user, bookingId, {
+      kind: body.kind,
+      file,
+      durationMs: body.durationMs || 0,
+    });
+    res.status(201).json(ok({ message }));
+  } catch (err) {
+    removeUpload(file);
+    throw err;
+  }
+}
+
+async function media(req, res) {
+  const bookingId = objectId.parse(req.params.id);
+  const messageId = objectId.parse(req.params.messageId);
+  const file = await chat.openMedia(req.user, bookingId, messageId);
+  const full = path.join(mediaDir, path.basename(file.name));
+  if (!fs.existsSync(full)) throw new AppError(404, 'NOT_FOUND', 'Message not found');
+  res.set('Content-Type', file.mime);
+  res.set('Cache-Control', 'private, max-age=86400');
+  res.sendFile(full);
+}
+
 async function read(req, res) {
   const lastReadAt = await chat.markRead(req.user, req.validated.params.id);
   res.json(ok({ lastReadAt: lastReadAt.toISOString() }));
@@ -66,6 +126,8 @@ module.exports = {
   send,
   sendAttachment,
   download,
+  sendMedia,
+  media,
   read,
   registerDevice,
   unregisterDevice,

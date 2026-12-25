@@ -16,8 +16,8 @@ import '../../core/widgets/logout_dialog.dart';
 import '../../core/widgets/sb_refresh.dart';
 import '../../core/widgets/navigation_chrome.dart';
 import '../../core/widgets/sb_direction_icon.dart';
+import '../../core/widgets/person_avatar.dart';
 import '../../core/widgets/role_badge.dart';
-import '../../core/widgets/sb_button.dart';
 import '../../core/widgets/sb_card.dart';
 import '../../core/widgets/sb_phone_field.dart';
 import '../../core/widgets/sb_prompt.dart';
@@ -25,6 +25,7 @@ import '../../core/widgets/sb_text_field.dart';
 import '../../core/widgets/sb_toast.dart';
 import '../admin/admin_tab.dart';
 import '../auth/auth_controller.dart';
+import '../auth/profile_photo.dart';
 import '../auth/auth_repository.dart';
 import '../auth/social_sign_in.dart';
 import '../employee/employee_repository.dart';
@@ -90,178 +91,143 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SbCard(
-                  razorCut: true,
-                  stripe: true,
-                  child: Row(
-                    children: [
-                      _Initials(name: user?.fullName ?? l10n.appTitle),
-                      const SizedBox(width: AppSpace.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user?.fullName ?? l10n.appTitle,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            Text(
-                              user == null
-                                  ? l10n.bookHint
-                                  : (user.email.isNotEmpty
-                                        ? user.email
-                                        : user.phone),
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            if (user != null) ...[
-                              const SizedBox(height: AppSpace.xs),
-                              RoleBadge(role: role),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                _ProfileCard(
+                  name: user?.fullName ?? l10n.appTitle,
+                  detail: user == null
+                      ? l10n.bookHint
+                      : (user.email.isNotEmpty ? user.email : user.phone),
+                  role: user == null ? null : role,
+                  avatarUrl: user?.avatarUrl,
+                  onPhoto: user == null
+                      ? null
+                      : () => takeProfilePhoto(context, ref),
+                  onEdit: user != null && !clientAccount
+                      ? () => _editProfile(context, ref, user)
+                      : null,
                 ),
-                if (user != null && !clientAccount) ...[
-                  const SizedBox(height: AppSpace.xs),
-                  SbButton(
-                    label: l10n.editProfile,
-                    variant: SbButtonVariant.secondary,
-                    onPressed: () => _editProfile(context, ref, user),
-                  ),
-                ],
                 const SocialSignIn(),
-                const SizedBox(height: AppSpace.md),
+                const SizedBox(height: AppSpace.lg),
                 const PreferencesPanel(),
                 if (user != null && !clientAccount) ...[
-                  const SizedBox(height: AppSpace.md),
+                  const SizedBox(height: AppSpace.lg),
                   _SectionTitle(l10n.accountTitle),
-                  SbCard(
-                    child: Column(
-                      children: [
-                        _Tile(
-                          icon: Icons.lock_rounded,
-                          title: l10n.changePassword,
-                          subtitle: l10n.comingSoonRow,
-                        ),
-                        _Tile(
-                          icon: Icons.storefront_rounded,
-                          title: l10n.mySalons,
-                          subtitle: _salonNames(ref, user),
-                        ),
-                        _Tile(
-                          icon: Icons.notifications_rounded,
-                          title: l10n.notificationsLabel,
-                          subtitle: l10n.comingSoonRow,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpace.md),
-                _SectionTitle(l10n.accessTitle),
-                SbCard(
-                  child: Column(
+                  _Group(
                     children: [
-                      if (embedded && user == null)
-                        _Tile(
-                          icon: Icons.content_cut_rounded,
-                          title: l10n.staffArea,
-                          subtitle: l10n.staffHint,
-                          onTap: () => context.go('/'),
-                        )
-                      else
-                        _Tile(
-                          icon: Icons.swap_horiz_rounded,
-                          title: l10n.switchProfile,
-                          subtitle: l10n.goHome,
-                          onTap: () => confirmSwitchProfile(context, ref),
-                        ),
-                      if (!embedded && user == null)
-                        _Tile(
-                          icon: Icons.event_available_rounded,
-                          title: l10n.roleClient,
-                          subtitle: l10n.roleClientHint,
-                          onTap: () => context.push('/client/join'),
-                        ),
-                      if (user != null)
-                        _Tile(
-                          icon: Icons.logout_rounded,
-                          title: l10n.logout,
-                          danger: true,
-                          onTap: () => _logout(context, ref),
-                        ),
+                      _Tile(
+                        icon: Icons.lock_rounded,
+                        title: l10n.changePassword,
+                        subtitle: l10n.comingSoonRow,
+                      ),
+                      _Tile(
+                        icon: Icons.storefront_rounded,
+                        title: l10n.mySalons,
+                        subtitle: _salonNames(ref, user),
+                      ),
+                      _Tile(
+                        icon: Icons.notifications_rounded,
+                        title: l10n.notificationsLabel,
+                        subtitle: l10n.comingSoonRow,
+                      ),
                     ],
                   ),
+                ],
+                const SizedBox(height: AppSpace.lg),
+                _SectionTitle(l10n.accessTitle),
+                _Group(
+                  children: [
+                    if (embedded && user == null)
+                      _Tile(
+                        icon: Icons.content_cut_rounded,
+                        title: l10n.staffArea,
+                        subtitle: l10n.staffHint,
+                        onTap: () => context.go('/'),
+                      )
+                    else
+                      _Tile(
+                        icon: Icons.swap_horiz_rounded,
+                        title: l10n.switchProfile,
+                        subtitle: l10n.goHome,
+                        onTap: () => confirmSwitchProfile(context, ref),
+                      ),
+                    if (!embedded && user == null)
+                      _Tile(
+                        icon: Icons.event_available_rounded,
+                        title: l10n.roleClient,
+                        subtitle: l10n.roleClientHint,
+                        onTap: () => context.push('/client/join'),
+                      ),
+                    if (user != null)
+                      _Tile(
+                        icon: Icons.logout_rounded,
+                        title: l10n.logout,
+                        danger: true,
+                        onTap: () => _logout(context, ref),
+                      ),
+                  ],
                 ),
                 if (user?.role == 'admin') ...[
-                  const SizedBox(height: AppSpace.md),
+                  const SizedBox(height: AppSpace.lg),
                   _SectionTitle(l10n.adminShortcuts),
-                  SbCard(
-                    child: Column(
-                      children: [
-                        _Tile(
-                          icon: Icons.content_cut_rounded,
-                          title: l10n.servicesAdmin,
-                          onTap: () => _adminTab(context, ref, 3),
-                        ),
-                        _Tile(
-                          icon: Icons.store_rounded,
-                          title: l10n.salonsAdmin,
-                          onTap: () => _adminTab(context, ref, 3),
-                        ),
-                        _Tile(
-                          icon: Icons.groups_rounded,
-                          title: l10n.navTeam,
-                          onTap: () => _adminTab(context, ref, 2),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpace.md),
-                _SectionTitle(l10n.aboutTitle),
-                SbCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  _Group(
                     children: [
-                      Text(
-                        l10n.aboutBody,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: AppSpace.xs),
-                      Text(
-                        '${l10n.versionLabel} ${version.maybeWhen(data: (value) => value, orElse: () => '1.0.0')}',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      if (isDemoBuild) ...[
-                        const SizedBox(height: AppSpace.xs),
-                        Text(
-                          l10n.demoVersionLabel,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: context.colors.brass),
-                        ),
-                      ],
                       _Tile(
-                        icon: Icons.call_rounded,
-                        title: l10n.contactSalon,
-                        onTap: () => _contact(context, ref),
+                        icon: Icons.content_cut_rounded,
+                        title: l10n.servicesAdmin,
+                        onTap: () => _adminTab(context, ref, 4),
                       ),
                       _Tile(
-                        icon: Icons.privacy_tip_rounded,
-                        title: l10n.privacy,
-                        onTap: () => _openLegal(context, LegalKind.privacy),
+                        icon: Icons.store_rounded,
+                        title: l10n.salonsAdmin,
+                        onTap: () => _adminTab(context, ref, 4),
                       ),
                       _Tile(
-                        icon: Icons.article_rounded,
-                        title: l10n.terms,
-                        onTap: () => _openLegal(context, LegalKind.terms),
+                        icon: Icons.groups_rounded,
+                        title: l10n.navTeam,
+                        onTap: () => _adminTab(context, ref, 3),
                       ),
                     ],
                   ),
+                ],
+                const SizedBox(height: AppSpace.lg),
+                _SectionTitle(l10n.aboutTitle),
+                _Group(
+                  header: Text(
+                    l10n.aboutBody,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: context.colors.text.withValues(alpha: 0.72),
+                      height: 1.45,
+                    ),
+                  ),
+                  children: [
+                    _Tile(
+                      icon: Icons.info_outline_rounded,
+                      title: l10n.versionLabel,
+                      subtitle: [
+                        version.maybeWhen(
+                          data: (value) => value,
+                          orElse: () => '1.0.0',
+                        ),
+                        if (isDemoBuild) l10n.demoVersionLabel,
+                      ].join(' · '),
+                    ),
+                    _Tile(
+                      icon: Icons.call_rounded,
+                      title: l10n.contactSalon,
+                      onTap: () => _contact(context, ref),
+                    ),
+                    _Tile(
+                      icon: Icons.privacy_tip_rounded,
+                      title: l10n.privacy,
+                      onTap: () => _openLegal(context, LegalKind.privacy),
+                    ),
+                    _Tile(
+                      icon: Icons.article_rounded,
+                      title: l10n.terms,
+                      onTap: () => _openLegal(context, LegalKind.terms),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpace.md),
+                const SizedBox(height: AppSpace.lg),
               ],
             ),
           ),
@@ -369,38 +335,78 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-class _Initials extends StatelessWidget {
-  const _Initials({required this.name});
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({
+    required this.name,
+    required this.detail,
+    this.role,
+    this.avatarUrl,
+    this.onPhoto,
+    this.onEdit,
+  });
 
   final String name;
+  final String detail;
+  final AppRole? role;
+  final String? avatarUrl;
+  final VoidCallback? onPhoto;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final parts = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .toList();
-    final letters = parts.isEmpty
-        ? '·'
-        : parts.length == 1
-        ? parts.first.characters.first
-        : '${parts.first.characters.first}${parts.last.characters.first}';
-    return Container(
-      width: AppLayout.minTarget,
-      height: AppLayout.minTarget,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: colors.brass, width: 2),
-        color: colors.brass.withValues(alpha: 0.16),
-      ),
-      child: Text(
-        letters.toUpperCase(),
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge?.copyWith(color: colors.brass),
+    return SbCard(
+      razorCut: true,
+      stripe: true,
+      child: Row(
+        children: [
+          onPhoto == null
+              ? PersonAvatar(name: name, imageUrl: avatarUrl, radius: 28)
+              : ProfilePhotoButton(
+                  name: name,
+                  avatarUrl: avatarUrl,
+                  radius: 28,
+                  onTap: onPhoto!,
+                ),
+          const SizedBox(width: AppSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.text.withValues(alpha: 0.68),
+                  ),
+                ),
+                if (role != null) ...[
+                  const SizedBox(height: AppSpace.xs),
+                  RoleBadge(role: role!),
+                ],
+              ],
+            ),
+          ),
+          if (onEdit != null)
+            IconButton(
+              tooltip: l10n.editProfile,
+              onPressed: onEdit,
+              icon: Icon(Icons.edit_outlined, color: colors.brass),
+              constraints: const BoxConstraints(
+                minWidth: AppLayout.minTarget,
+                minHeight: AppLayout.minTarget,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -414,8 +420,52 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: AppSpace.xs),
-      child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.xs,
+        0,
+        AppSpace.xs,
+        AppSpace.xs,
+      ),
+      child: Text(
+        text.toUpperCase(),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: context.colors.text.withValues(alpha: 0.55),
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.1,
+        ),
+      ),
+    );
+  }
+}
+
+class _Group extends StatelessWidget {
+  const _Group({required this.children, this.header});
+
+  final List<Widget> children;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = children.whereType<Widget>().toList();
+    return SbCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header != null) ...[
+            header!,
+            if (rows.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.sm),
+              Divider(height: 1, color: context.colors.mist),
+              const SizedBox(height: AppSpace.xs),
+            ],
+          ],
+          for (var i = 0; i < rows.length; i += 1) ...[
+            rows[i],
+            if (i != rows.length - 1)
+              Divider(height: 1, color: context.colors.mist),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -439,22 +489,68 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tint = danger ? colors.clay : colors.brass;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      minVerticalPadding: AppSpace.xs,
-      leading: Container(
-        width: AppLayout.minTarget,
-        height: AppLayout.minTarget,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: tint.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(AppRadius.control),
+    final titleStyle = Theme.of(
+      context,
+    ).textTheme.labelLarge?.copyWith(color: danger ? colors.clay : colors.text);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppLayout.minTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tint.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: tint, size: 20),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: colors.text.withValues(alpha: 0.62),
+                              ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (onTap != null && !danger) ...[
+                  const SizedBox(width: AppSpace.xs),
+                  SbDirectionIcon(
+                    color: colors.text.withValues(alpha: 0.35),
+                    size: 18,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
-        child: Icon(icon, color: tint),
       ),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle!),
-      onTap: onTap,
     );
   }
 }

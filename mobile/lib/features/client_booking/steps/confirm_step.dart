@@ -59,7 +59,7 @@ class ConfirmStep extends ConsumerWidget {
               const SizedBox(height: AppSpace.xs),
               for (final service in draft.services)
                 Text(
-                  '${service.name.forLanguage(language)} · ${l10n.priceAmount(formatAmount(service.price))}',
+                  '${service.name.forLanguage(language)} · ${servicePriceLabel(l10n, service)}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               const SizedBox(height: AppSpace.xs),

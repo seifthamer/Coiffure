@@ -109,7 +109,7 @@ class _HoursHero extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
-              ).textTheme.titleLarge?.copyWith(color: AppPalette.boneLight),
+              ).textTheme.titleLarge?.copyWith(color: AppPalette.white),
             ),
             if (salon.city.trim().isNotEmpty) ...[
               const SizedBox(height: AppSpace.xs / 2),
@@ -119,7 +119,7 @@ class _HoursHero extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppPalette.boneLight.withValues(alpha: 0.72),
+                  color: AppPalette.white.withValues(alpha: 0.72),
                 ),
               ),
             ],
@@ -140,7 +140,7 @@ class _HoursHero extends StatelessWidget {
                           nowMinutes: now.hour * 60 + now.minute,
                           openNow: open,
                           brass: colors.brass,
-                          bone: AppPalette.boneLight,
+                          bone: AppPalette.white,
                         ),
                       ),
                       Padding(
@@ -154,7 +154,7 @@ class _HoursHero extends StatelessWidget {
                                   style: Theme.of(context)
                                       .textTheme
                                       .headlineMedium
-                                      ?.copyWith(color: AppPalette.boneLight),
+                                      ?.copyWith(color: AppPalette.white),
                                 )
                               : Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -165,7 +165,7 @@ class _HoursHero extends StatelessWidget {
                                           .textTheme
                                           .headlineMedium
                                           ?.copyWith(
-                                            color: AppPalette.boneLight,
+                                            color: AppPalette.white,
                                           ),
                                     ),
                                     const SizedBox(height: AppSpace.xs),
@@ -188,7 +188,7 @@ class _HoursHero extends StatelessWidget {
                                           .textTheme
                                           .titleLarge
                                           ?.copyWith(
-                                            color: AppPalette.boneLight,
+                                            color: AppPalette.white,
                                           ),
                                     ),
                                   ],
@@ -214,7 +214,7 @@ class _HoursHero extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
-              ).textTheme.bodyLarge?.copyWith(color: AppPalette.boneLight),
+              ).textTheme.bodyLarge?.copyWith(color: AppPalette.white),
             ),
           ],
         ),
@@ -366,7 +366,7 @@ class _TodayChip extends StatelessWidget {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.brass,
+        gradient: AppPalette.goldGradient,
         borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Padding(

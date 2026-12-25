@@ -10,6 +10,17 @@ const SERVICE_CATEGORIES = [
   'waxing',
   'spa',
   'bridal',
+  'permanent',
+  'coiffure',
 ];
 
-module.exports = { SERVICE_CATEGORIES };
+const SERVICE_SECTIONS = [
+  '',
+  'piercing',
+  'permanentMakeup',
+  'hairStyling',
+  'hairTreatments',
+  'hairCuts',
+];
+
+module.exports = { SERVICE_CATEGORIES, SERVICE_SECTIONS };

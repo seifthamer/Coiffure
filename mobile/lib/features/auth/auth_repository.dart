@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http_parser/http_parser.dart';
 
 import '../../core/models/salon.dart';
 import '../../core/models/user_profile.dart';
@@ -98,6 +101,26 @@ class AuthRepository {
         '/api/auth/logout',
         data: {'refreshToken': refreshToken},
       );
+    });
+  }
+
+  Future<UserProfile> uploadAvatar(Uint8List bytes) {
+    return _send(() async {
+      final response = await _dio.post<dynamic>(
+        '/api/auth/avatar',
+        data: FormData.fromMap({
+          'file': MultipartFile.fromBytes(
+            bytes,
+            filename: 'avatar.jpg',
+            contentType: MediaType('image', 'jpeg'),
+          ),
+        }),
+        options: Options(
+          sendTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      return UserProfile.fromJson(_asUser(unwrapData(response)));
     });
   }
 

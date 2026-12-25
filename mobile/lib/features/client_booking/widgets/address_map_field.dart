@@ -494,7 +494,7 @@ class _ItineraryButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     return Material(
-      color: colors.ink.withValues(alpha: 0.9),
+      color: colors.surface,
       borderRadius: BorderRadius.circular(AppRadius.chip),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -513,7 +513,7 @@ class _ItineraryButton extends StatelessWidget {
                 l10n.openItinerary,
                 style: Theme.of(
                   context,
-                ).textTheme.labelLarge?.copyWith(color: colors.bone),
+                ).textTheme.labelLarge?.copyWith(color: colors.text),
               ),
             ],
           ),

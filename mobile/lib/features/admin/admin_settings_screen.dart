@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:phone_input/phone_input_package.dart';
@@ -24,9 +26,11 @@ import '../../core/widgets/sb_direction_icon.dart';
 import '../../core/widgets/sb_phone_field.dart';
 import '../../core/widgets/sb_text_field.dart';
 import '../../core/widgets/sb_toast.dart';
+import '../../core/widgets/service_thumb.dart';
 import '../../core/widgets/shimmer.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../auth/auth_controller.dart';
+import '../client_booking/booking_repository.dart';
 import '../client_booking/models.dart';
 import '../client_booking/salon_hours.dart';
 import '../client_booking/widgets/address_map_field.dart';
@@ -69,12 +73,16 @@ class AdminSettingsScreen extends ConsumerWidget {
                   message: apiErrorText(l10n, error),
                   onRetry: () => ref.invalidate(adminServicesProvider),
                 ),
-                data: (items) => _ServiceSections(
-                  items: items,
+                data: (catalog) => _ServiceSections(
+                  items: catalog.services,
+                  hidden: catalog.hiddenCategories,
                   language: language,
                   onEdit: (service) => _serviceSheet(context, ref, service),
                   onToggle: (service, value) =>
                       _toggleService(context, ref, service, value),
+                  onDelete: (service) => _deleteService(context, ref, service),
+                  onDeleteCategory: (category) =>
+                      _deleteCategory(context, ref, category),
                   onAdd: () => _serviceSheet(context, ref, null),
                 ),
               ),
@@ -181,11 +189,56 @@ class AdminSettingsScreen extends ConsumerWidget {
     try {
       await ref.read(adminRepositoryProvider).saveService({
         'name': service.name.toJson(),
+        'description': service.description.toJson(),
         'category': service.category,
+        'section': service.section,
+        'sortOrder': service.sortOrder,
         'price': service.price,
+        'priceFrom': service.priceFrom,
+        'unit': service.unit,
+        'image': service.image,
         'durationMin': service.durationMin,
         'isActive': active,
       }, id: service.id);
+      buzz();
+      ref.invalidate(adminServicesProvider);
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      showSbToast(context, apiErrorText(l10n, error), kind: SbToastKind.error);
+    }
+  }
+
+  Future<void> _deleteService(
+    BuildContext context,
+    WidgetRef ref,
+    ServiceOffer service,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmAction(context, title: l10n.confirmDelete);
+    if (!ok || !context.mounted) return;
+    try {
+      await ref.read(adminRepositoryProvider).deleteService(service.id);
+      buzz();
+      ref.invalidate(adminServicesProvider);
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      showSbToast(context, apiErrorText(l10n, error), kind: SbToastKind.error);
+    }
+  }
+
+  Future<void> _deleteCategory(
+    BuildContext context,
+    WidgetRef ref,
+    String category,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmAction(
+      context,
+      title: l10n.deleteCategory(salonCategoryLabel(l10n, category)),
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await ref.read(adminRepositoryProvider).deleteCategory(category);
       buzz();
       ref.invalidate(adminServicesProvider);
     } on ApiException catch (error) {
@@ -229,11 +282,26 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
   late final TextEditingController _duration = TextEditingController(
     text: widget.service == null ? '30' : '${widget.service!.durationMin}',
   );
+  late final TextEditingController _descriptionFr = TextEditingController(
+    text: widget.service?.description.fr ?? '',
+  );
+  late final TextEditingController _descriptionEn = TextEditingController(
+    text: widget.service?.description.en ?? '',
+  );
+  late final TextEditingController _descriptionAr = TextEditingController(
+    text: widget.service?.description.ar ?? '',
+  );
   late String _category =
       salonServiceCategories.contains(widget.service?.category)
       ? widget.service!.category
       : salonServiceCategories.first;
+  late String _section = widget.service?.section ?? '';
+  late bool _priceFrom = widget.service?.priceFrom ?? false;
+  late bool _perPiece = widget.service?.unit == 'piece';
   late bool _active = widget.service?.isActive ?? true;
+  Uint8List? _photoBytes;
+  String? _savedId;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -242,6 +310,9 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
     _en.dispose();
     _price.dispose();
     _duration.dispose();
+    _descriptionFr.dispose();
+    _descriptionEn.dispose();
+    _descriptionAr.dispose();
     super.dispose();
   }
 
@@ -251,6 +322,23 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
     return SbSheet(
       title: widget.service == null ? l10n.addService : l10n.editService,
       children: [
+          LayoutBuilder(
+            builder: (context, constraints) => ServiceThumb(
+              image: widget.service?.image ?? '',
+              category: _category,
+              bytes: _photoBytes,
+              size: 180,
+              width: constraints.maxWidth,
+              radius: AppRadius.card,
+            ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          SbButton(
+            label: l10n.serviceTakePhoto,
+            variant: SbButtonVariant.secondary,
+            onPressed: _saving ? null : _takePhoto,
+          ),
+          const SizedBox(height: AppSpace.sm),
           SbTextField(controller: _fr, label: l10n.nameFr),
           const SizedBox(height: AppSpace.sm),
           SbTextField(controller: _en, label: l10n.nameEn),
@@ -261,13 +349,61 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
             spacing: AppSpace.sm,
             runSpacing: AppSpace.sm,
             children: [
-              for (final category in salonServiceCategories)
+              for (final category in salonServiceCategories.where(
+                (category) =>
+                    category == _category ||
+                    !(ref
+                            .watch(adminServicesProvider)
+                            .asData
+                            ?.value
+                            .hiddenCategories
+                            .contains(category) ??
+                        false),
+              ))
                 SbChip(
                   label: salonCategoryLabel(l10n, category),
                   selected: _category == category,
-                  onTap: () => setState(() => _category = category),
+                  onTap: () => setState(() {
+                    _category = category;
+                    if (!salonSectionsFor(category).contains(_section)) {
+                      _section = '';
+                    }
+                  }),
                 ),
             ],
+          ),
+          if (salonSectionsFor(_category).isNotEmpty) ...[
+            const SizedBox(height: AppSpace.sm),
+            Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: [
+                for (final section in salonSectionsFor(_category))
+                  SbChip(
+                    label: salonSectionLabel(l10n, section),
+                    selected: _section == section,
+                    onTap: () => setState(() => _section = section),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpace.sm),
+          SbTextField(
+            controller: _descriptionFr,
+            label: l10n.descriptionFr,
+            maxLines: 2,
+          ),
+          const SizedBox(height: AppSpace.sm),
+          SbTextField(
+            controller: _descriptionEn,
+            label: l10n.descriptionEn,
+            maxLines: 2,
+          ),
+          const SizedBox(height: AppSpace.sm),
+          SbTextField(
+            controller: _descriptionAr,
+            label: l10n.descriptionAr,
+            maxLines: 2,
           ),
           const SizedBox(height: AppSpace.sm),
           SbTextField(
@@ -283,12 +419,24 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
+            title: Text(l10n.priceFromLabel),
+            value: _priceFrom,
+            onChanged: (value) => setState(() => _priceFrom = value),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.pricePerPieceLabel),
+            value: _perPiece,
+            onChanged: (value) => setState(() => _perPiece = value),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             title: Text(l10n.activeLabel),
             value: _active,
             onChanged: (value) => setState(() => _active = value),
           ),
           const SizedBox(height: AppSpace.sm),
-          SbButton(label: l10n.save, onPressed: _save),
+          SbButton(label: l10n.save, onPressed: _saving ? null : _save),
           if (widget.service != null) ...[
             const SizedBox(height: AppSpace.sm),
             SbButton(
@@ -318,11 +466,43 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
         'ar': _ar.text.trim(),
         if (en.length >= 2) 'en': en,
       },
+      'description': {
+        'fr': _descriptionFr.text.trim(),
+        'en': _descriptionEn.text.trim(),
+        'ar': _descriptionAr.text.trim(),
+      },
       'category': _category,
+      'section': salonSectionsFor(_category).contains(_section) ? _section : '',
+      'sortOrder': widget.service?.sortOrder ?? 0,
       'price': price,
+      'priceFrom': _priceFrom,
+      'unit': _perPiece ? 'piece' : '',
+      'image': widget.service?.image ?? '',
       'durationMin': duration,
       'isActive': _active,
     };
+  }
+
+  Future<void> _takePhoto() async {
+    try {
+      final shot = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
+      );
+      if (shot == null || !mounted) return;
+      final bytes = await shot.readAsBytes();
+      if (bytes.isEmpty || !mounted) return;
+      setState(() => _photoBytes = bytes);
+    } on PlatformException {
+      if (!mounted) return;
+      showSbToast(
+        context,
+        AppLocalizations.of(context).chatCameraDenied,
+        kind: SbToastKind.error,
+      );
+    }
   }
 
   Future<void> _save() async {
@@ -332,17 +512,27 @@ class _ServiceEditorState extends ConsumerState<_ServiceEditor> {
       showSbToast(context, l10n.errorValidation, kind: SbToastKind.warning);
       return;
     }
+    setState(() => _saving = true);
     try {
-      await ref
-          .read(adminRepositoryProvider)
-          .saveService(body, id: widget.service?.id);
+      final repo = ref.read(adminRepositoryProvider);
+      final saved = await repo.saveService(
+        body,
+        id: _savedId ?? widget.service?.id,
+      );
+      _savedId = saved.id;
+      if (_photoBytes != null) {
+        await repo.uploadServicePhoto(saved.id, _photoBytes!);
+      }
       buzz();
       ref.invalidate(adminServicesProvider);
+      ref.invalidate(servicesProvider);
       if (!mounted) return;
       Navigator.pop(context);
     } on ApiException catch (error) {
       if (!mounted) return;
       showSbToast(context, apiErrorText(l10n, error), kind: SbToastKind.error);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -390,6 +580,9 @@ class _SalonEditorState extends ConsumerState<_SalonEditor> {
   late final TextEditingController _instagram = TextEditingController(
     text: widget.salon.instagram,
   );
+  late final TextEditingController _tiktok = TextEditingController(
+    text: widget.salon.tiktok,
+  );
   late final PhoneController _phone = PhoneController(
     phoneNumberFrom(widget.salon.phone),
   );
@@ -405,6 +598,7 @@ class _SalonEditorState extends ConsumerState<_SalonEditor> {
     _map.dispose();
     _facebook.dispose();
     _instagram.dispose();
+    _tiktok.dispose();
     _phone.dispose();
     _whatsapp.dispose();
     super.dispose();
@@ -429,6 +623,8 @@ class _SalonEditorState extends ConsumerState<_SalonEditor> {
           SbTextField(controller: _facebook, label: l10n.facebookLabel),
           const SizedBox(height: AppSpace.sm),
           SbTextField(controller: _instagram, label: l10n.instagramLabel),
+          const SizedBox(height: AppSpace.sm),
+          SbTextField(controller: _tiktok, label: l10n.tiktokLabel),
           const SizedBox(height: AppSpace.md),
           Text(
             l10n.openingHours,
@@ -555,6 +751,7 @@ class _SalonEditorState extends ConsumerState<_SalonEditor> {
         'mapLink': mapLink,
         'facebook': _facebook.text.trim(),
         'instagram': _instagram.text.trim(),
+        'tiktok': _tiktok.text.trim(),
         'openingHours': [
           for (final hour in _hours)
             {
@@ -593,16 +790,22 @@ class _Heading extends StatelessWidget {
 class _ServiceSections extends StatefulWidget {
   const _ServiceSections({
     required this.items,
+    required this.hidden,
     required this.language,
     required this.onEdit,
     required this.onToggle,
+    required this.onDelete,
+    required this.onDeleteCategory,
     required this.onAdd,
   });
 
   final List<ServiceOffer> items;
+  final Set<String> hidden;
   final String language;
   final ValueChanged<ServiceOffer> onEdit;
   final void Function(ServiceOffer service, bool value) onToggle;
+  final ValueChanged<ServiceOffer> onDelete;
+  final ValueChanged<String> onDeleteCategory;
   final VoidCallback onAdd;
 
   @override
@@ -618,7 +821,9 @@ class _ServiceSectionsState extends State<_ServiceSections> {
     const order = salonServiceCategories;
     return Column(
       children: [
-        for (final category in order) ...[
+        for (final category in order.where(
+          (category) => !widget.hidden.contains(category),
+        )) ...[
           _CategoryCard(
             icon: salonCategoryIcon(category),
             label: salonCategoryLabel(l10n, category),
@@ -626,13 +831,24 @@ class _ServiceSectionsState extends State<_ServiceSections> {
             services: [
               for (final service in widget.items)
                 if (service.category == category) service,
-            ],
+            ]..sort(
+              (a, b) => compareSalonServices(
+                section: a.section,
+                sortOrder: a.sortOrder,
+                name: a.name.forLanguage(widget.language),
+                otherSection: b.section,
+                otherSortOrder: b.sortOrder,
+                otherName: b.name.forLanguage(widget.language),
+              ),
+            ),
             language: widget.language,
             onTap: () => setState(() {
               _open = _open == category ? null : category;
             }),
             onEdit: widget.onEdit,
             onToggle: widget.onToggle,
+            onDelete: widget.onDelete,
+            onDeleteCategory: () => widget.onDeleteCategory(category),
           ),
           const SizedBox(height: AppSpace.sm),
         ],
@@ -652,6 +868,8 @@ class _CategoryCard extends StatelessWidget {
     required this.onTap,
     required this.onEdit,
     required this.onToggle,
+    required this.onDelete,
+    required this.onDeleteCategory,
   });
 
   final IconData icon;
@@ -662,9 +880,12 @@ class _CategoryCard extends StatelessWidget {
   final VoidCallback onTap;
   final ValueChanged<ServiceOffer> onEdit;
   final void Function(ServiceOffer service, bool value) onToggle;
+  final ValueChanged<ServiceOffer> onDelete;
+  final VoidCallback onDeleteCategory;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     return Column(
       children: [
@@ -689,7 +910,15 @@ class _CategoryCard extends StatelessWidget {
                   context,
                 ).textTheme.titleLarge?.copyWith(color: colors.brass),
               ),
-              const SizedBox(width: AppSpace.xs),
+              IconButton(
+                tooltip: l10n.delete,
+                onPressed: onDeleteCategory,
+                icon: Icon(Icons.delete_outline_rounded, color: colors.clay),
+                constraints: const BoxConstraints(
+                  minWidth: AppLayout.minTarget,
+                  minHeight: AppLayout.minTarget,
+                ),
+              ),
               Icon(
                 open
                     ? Icons.keyboard_arrow_up_rounded
@@ -707,6 +936,7 @@ class _CategoryCard extends StatelessWidget {
               language: language,
               onTap: () => onEdit(service),
               onToggle: (value) => onToggle(service, value),
+              onDelete: () => onDelete(service),
             ),
           ],
       ],
@@ -720,12 +950,14 @@ class _OfferCard extends StatelessWidget {
     required this.language,
     required this.onTap,
     required this.onToggle,
+    required this.onDelete,
   });
 
   final ServiceOffer service;
   final String language;
   final VoidCallback onTap;
   final ValueChanged<bool> onToggle;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -736,7 +968,13 @@ class _OfferCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          _Badge(icon: salonCategoryIcon(service.category), tint: tint),
+          service.image.trim().isEmpty
+              ? _Badge(icon: salonCategoryIcon(service.category), tint: tint)
+              : ServiceThumb(
+                  image: service.image,
+                  category: service.category,
+                  size: 64,
+                ),
           const SizedBox(width: AppSpace.sm),
           Expanded(
             child: Column(
@@ -750,8 +988,34 @@ class _OfferCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.xs),
                 Text(
-                  '${money(l10n, service.price)} · ${l10n.durationMinutes(service.durationMin)}',
+                  '${servicePriceLabel(l10n, service)} · ${l10n.durationMinutes(service.durationMin)}',
                   style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (service.description.forLanguage(language).trim().isNotEmpty)
+                  Text(
+                    service.description.forLanguage(language),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: onDelete,
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      color: colors.clay,
+                      size: 18,
+                    ),
+                    label: Text(l10n.delete),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.clay,
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpace.xs,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

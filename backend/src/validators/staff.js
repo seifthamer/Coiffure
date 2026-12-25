@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { SERVICE_CATEGORIES } = require('../constants/serviceCategories');
+const { SERVICE_CATEGORIES, SERVICE_SECTIONS } = require('../constants/serviceCategories');
 const { isMapLink } = require('../utils/maps');
 const { phoneSchema } = require('../utils/phone');
 const { isValidTunisDate, HHMM, ISO_DATE } = require('../utils/time');
@@ -37,6 +37,12 @@ const timeOffBody = z.object({
   params: empty,
 });
 
+const categoryParams = z.object({
+  body: empty,
+  query: empty,
+  params: z.object({ category: z.enum(SERVICE_CATEGORIES) }).strip(),
+});
+
 const idParams = z.object({
   body: empty,
   query: empty,
@@ -53,6 +59,26 @@ const bookingWindow = z.object({
     employeeId: objectId.optional(),
     status: z.enum(['confirmed', 'completed', 'cancelled', 'no_show']).optional(),
   }).strip(),
+});
+
+const adminBookingCreate = z.object({
+  body: z.object({
+    locationId: objectId,
+    employeeId: objectId,
+    serviceIds: z.array(objectId).min(1).max(8),
+    date: isoDate,
+    startTime: z.string().regex(HHMM),
+    client: z.object({
+      name: z.string().trim().min(2).max(80),
+      phone: phoneSchema,
+    }).strict(),
+    note: z.string().trim().max(300).optional(),
+  }).strict().refine(
+    (value) => new Set(value.serviceIds).size === value.serviceIds.length,
+    'Choose each service once',
+  ),
+  query: empty,
+  params: empty,
 });
 
 const walkInBody = z.object({
@@ -157,6 +183,7 @@ const locationBody = z.object({
       .refine((value) => value === '' || isMapLink(value), 'Use a Google Maps or Apple Maps link'),
     facebook: z.string().trim().max(120).optional().default(''),
     instagram: z.string().trim().max(120).optional().default(''),
+    tiktok: z.string().trim().max(200).optional().default(''),
     openingHours: z.array(z.object({
       day: z.number().int().min(0).max(6),
       open: z.string().regex(HHMM),
@@ -175,7 +202,17 @@ const serviceBody = z.object({
     en: z.string().trim().min(2).max(80).optional(),
   }).strict(),
   category: z.enum(SERVICE_CATEGORIES),
+  description: z.object({
+    fr: z.string().trim().max(180).optional().default(''),
+    ar: z.string().trim().max(180).optional().default(''),
+    en: z.string().trim().max(180).optional().default(''),
+  }).strict().optional(),
+  section: z.enum(SERVICE_SECTIONS).optional(),
+  sortOrder: z.number().int().min(0).max(999).optional(),
   price: z.number().min(0).max(1000),
+  priceFrom: z.boolean().optional(),
+  unit: z.enum(['', 'piece']).optional(),
+  image: z.string().trim().max(80).regex(/^(?:[a-z0-9_]*\.(?:jpg|jpeg|png|webp)|uploads\/[a-f0-9]{32}\.jpg)?$/).optional(),
   durationMin: z.number().int().min(5).max(240),
   isActive: z.boolean(),
 }).strict();
@@ -231,7 +268,9 @@ module.exports = {
   availabilityBody,
   timeOffBody,
   idParams,
+  categoryParams,
   bookingWindow,
+  adminBookingCreate,
   walkInBody,
   statusBody,
   profileBody,

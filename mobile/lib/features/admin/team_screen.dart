@@ -6,8 +6,10 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/models/user_profile.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/person_avatar.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/sb_refresh.dart';
 import '../../core/widgets/sb_card.dart';
@@ -313,38 +315,44 @@ class _Segment extends StatelessWidget {
       selected: selected,
       label: count == null ? label : '$label $count',
       child: Material(
-        color: selected ? colors.brass : colors.surface.withValues(alpha: 0),
+        color: colors.surface.withValues(alpha: 0),
         borderRadius: BorderRadius.circular(AppRadius.chip),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: reduce ? Duration.zero : AppMotion.fast,
-            constraints: const BoxConstraints(minHeight: AppLayout.minTarget),
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpace.xs,
-              vertical: AppSpace.xs,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: selected ? colors.ink : colors.text,
-                    fontWeight: FontWeight.w600,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            gradient: selected ? AppPalette.goldGradient : null,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: reduce ? Duration.zero : AppMotion.fast,
+              constraints: const BoxConstraints(minHeight: AppLayout.minTarget),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpace.xs,
+                vertical: AppSpace.xs,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: selected ? colors.ink : colors.text,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                Text(
-                  count == null ? '–' : '$count',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected ? colors.ink : colors.brass,
+                  Text(
+                    count == null ? '–' : '$count',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected ? colors.ink : colors.brass,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -386,7 +394,11 @@ class _MemberCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _Initials(name: person.fullName),
+              PersonAvatar(
+                name: person.fullName,
+                imageUrl: person.avatarUrl,
+                radius: 24,
+              ),
               const SizedBox(width: AppSpace.sm),
               Expanded(
                 child: Column(
@@ -480,43 +492,6 @@ class _MemberCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Initials extends StatelessWidget {
-  const _Initials({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final parts = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .toList();
-    final letters = parts.isEmpty
-        ? '·'
-        : parts.length == 1
-        ? parts.first.characters.first
-        : '${parts.first.characters.first}${parts.last.characters.first}';
-    return Container(
-      width: AppLayout.minTarget,
-      height: AppLayout.minTarget,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: colors.brass, width: 2),
-        color: colors.brass.withValues(alpha: 0.16),
-      ),
-      child: Text(
-        letters.toUpperCase(),
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge?.copyWith(color: colors.brass),
       ),
     );
   }

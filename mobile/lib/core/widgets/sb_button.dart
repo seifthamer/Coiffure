@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../motion/haptics.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_tokens.dart';
 
 enum SbButtonVariant { primary, secondary, ghost }
@@ -38,7 +39,6 @@ class _SbButtonState extends State<SbButton> {
       SbButtonVariant.ghost => colors.brass,
     };
     final radius = BorderRadius.circular(AppRadius.control);
-    final roseToGold = [colors.brass, colors.gold];
     return Semantics(
       button: true,
       label: widget.label,
@@ -68,14 +68,10 @@ class _SbButtonState extends State<SbButton> {
               decoration: BoxDecoration(
                 borderRadius: radius,
                 gradient: widget.variant == SbButtonVariant.primary && enabled
-                    ? LinearGradient(
-                        begin: AlignmentDirectional.centerStart,
-                        end: AlignmentDirectional.centerEnd,
-                        colors: roseToGold,
-                      )
+                    ? AppPalette.goldGradient
                     : null,
                 color: widget.variant == SbButtonVariant.primary
-                    ? null
+                    ? (enabled ? null : colors.mist)
                     : (enabled ? _fill(colors) : colors.mist),
               ),
               child: ConstrainedBox(
@@ -84,7 +80,9 @@ class _SbButtonState extends State<SbButton> {
                   minWidth: AppLayout.minTarget,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.sm,
+                  ),
                   child: Center(
                     child: widget.loading
                         ? SizedBox(
@@ -124,7 +122,7 @@ class _SbButtonState extends State<SbButton> {
   Color _border(AppColors colors) {
     return switch (widget.variant) {
       SbButtonVariant.primary => colors.brass,
-      SbButtonVariant.secondary => colors.mist,
+      SbButtonVariant.secondary => colors.brass.withValues(alpha: 0.45),
       SbButtonVariant.ghost => colors.surface.withValues(alpha: 0),
     };
   }

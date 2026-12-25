@@ -76,10 +76,28 @@ const cancelBooking = z.object({
     .strip(),
 });
 
+const avatarParams = z.object({
+  body: z.object({}).strip(),
+  query: z.object({}).strip(),
+  params: z.object({
+    name: z.string().regex(/^[a-f0-9]{32}\.jpg$/),
+  }).strip(),
+});
+
+const servicePhotoParams = z.object({
+  body: z.object({}).strip(),
+  query: z.object({}).strip(),
+  params: z.object({
+    name: z.string().regex(/^[a-f0-9]{32}\.jpg$/),
+  }).strip(),
+});
+
 module.exports = {
   slotsQuery,
   locationParams,
   createBookingBody,
   lookupQuery,
   cancelBooking,
+  servicePhotoParams,
+  avatarParams,
 };

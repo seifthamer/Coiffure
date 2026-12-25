@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,8 +25,17 @@ import 'widgets/salon_contact_card.dart';
 
 final clientTabProvider = StateProvider<int>((ref) => 0);
 
-const _homeImage = 'assets/images/salon_home_hero.jpg';
 const _visitImage = 'assets/images/salon_haircuts.jpg';
+const _galleryImages = [
+  'assets/images/gallery_01.jpg',
+  'assets/images/gallery_02.jpg',
+  'assets/images/gallery_03.jpg',
+  'assets/images/gallery_04.jpg',
+  'assets/images/gallery_05.jpg',
+  'assets/images/gallery_06.jpg',
+  'assets/images/gallery_07.jpg',
+  'assets/images/gallery_08.jpg',
+];
 const _salonImages = [
   'assets/images/salon_home_hero.jpg',
   'assets/images/salon_styling.jpg',
@@ -193,75 +204,145 @@ class ClientHomeScreen extends ConsumerWidget {
   }
 }
 
-class _WelcomeBanner extends StatelessWidget {
+class _WelcomeBanner extends StatefulWidget {
   const _WelcomeBanner({required this.greeting, required this.hint});
 
   final String greeting;
   final String hint;
 
   @override
+  State<_WelcomeBanner> createState() => _WelcomeBannerState();
+}
+
+class _WelcomeBannerState extends State<_WelcomeBanner> {
+  final _page = PageController();
+  Timer? _timer;
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _advance());
+  }
+
+  void _advance() {
+    if (!mounted || !_page.hasClients || _galleryImages.length < 2) return;
+    final next = (_index + 1) % _galleryImages.length;
+    _page.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _page.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.card);
-    return ClipRRect(
-      borderRadius: radius,
-      child: SizedBox(
-        height: 208,
-        width: double.infinity,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              _homeImage,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppPalette.brassLight.withValues(alpha: 0.08),
-                    AppPalette.photoScrim(),
-                  ],
-                  stops: const [0.2, 1],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: radius,
+          child: SizedBox(
+            height: 300,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                PageView.builder(
+                  controller: _page,
+                  itemCount: _galleryImages.length,
+                  onPageChanged: (index) => setState(() => _index = index),
+                  itemBuilder: (context, index) {
+                    return Image.asset(
+                      _galleryImages[index],
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      excludeFromSemantics: true,
+                      errorBuilder: (_, _, _) =>
+                          ColoredBox(color: context.colors.mist),
+                    );
+                  },
                 ),
-              ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: context.colors.bone.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(AppRadius.chip),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        child: _SlideDots(
+                          count: _galleryImages.length,
+                          index: _index,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpace.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    width: 36,
-                    height: 2,
-                    decoration: BoxDecoration(
-                      color: context.colors.gold,
-                      borderRadius: BorderRadius.circular(AppRadius.chip),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.xs),
-                  Text(
-                    greeting,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppPalette.boneLight,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.xs),
-                  Text(
-                    hint,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: AppPalette.boneLight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: AppSpace.sm),
+        Container(
+          width: 36,
+          height: 2,
+          decoration: BoxDecoration(
+            color: context.colors.gold,
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+          ),
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Text(
+          widget.greeting,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Text(widget.hint, style: Theme.of(context).textTheme.bodyLarge),
+      ],
+    );
+  }
+}
+
+class _SlideDots extends StatelessWidget {
+  const _SlideDots({required this.count, required this.index});
+
+  final int count;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < count; i++)
+          AnimatedContainer(
+            duration: AppMotion.fast,
+            margin: const EdgeInsetsDirectional.only(end: 5),
+            width: i == index ? 16 : 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: i == index
+                  ? AppPalette.white
+                  : AppPalette.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -352,14 +433,14 @@ class _SalonChoice extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: AppPalette.boneLight),
+                              ?.copyWith(color: AppPalette.white),
                         ),
                         Text(
                           salon.city,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppPalette.boneLight),
+                              ?.copyWith(color: AppPalette.white),
                         ),
                       ],
                     ),

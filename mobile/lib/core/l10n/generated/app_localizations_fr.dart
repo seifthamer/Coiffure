@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Salon de coiffure';
+  String get appTitle => 'Halim Beauty Center';
 
   @override
   String get bookAppointment => 'Réserver un rendez-vous';
@@ -196,7 +196,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changeLanguage => 'Changer de langue';
 
   @override
-  String get logoLabel => 'Logo Salon de coiffure';
+  String get logoLabel => 'Logo Halim Beauty Center';
 
   @override
   String get showPassword => 'Afficher le mot de passe';
@@ -333,7 +333,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stepConfirm => 'Confirmation';
 
   @override
-  String get categoryHaircuts => 'Coiffure';
+  String get categoryHaircuts => 'Coupes';
 
   @override
   String get categoryStyling => 'Brushing';
@@ -366,6 +366,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get categoryBridal => 'Mariage';
 
   @override
+  String get categoryPermanent => 'Maquillage permanent et piercing';
+
+  @override
+  String get categoryCoiffure => 'Coiffure';
+
+  @override
+  String get sectionHairStyling => 'Coiffage';
+
+  @override
+  String get sectionHairTreatments => 'Soins capillaires';
+
+  @override
+  String get sectionHairCuts => 'Coupe et coloration';
+
+  @override
+  String get filterAll => 'Tous';
+
+  @override
+  String get sectionPiercing => 'Piercing';
+
+  @override
+  String get sectionPermanentMakeup => 'Maquillage permanent';
+
+  @override
   String get noServices => 'Aucune prestation dans cette catégorie.';
 
   @override
@@ -396,6 +420,22 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String priceFrom(String price) {
+    return 'Dès $price';
+  }
+
+  @override
+  String pricePerPiece(String price) {
+    return '$price / pièce';
+  }
+
+  @override
+  String get priceFromLabel => 'Prix à partir de';
+
+  @override
+  String get pricePerPieceLabel => 'Prix par pièce';
+
+  @override
   String durationMinutes(int count) {
     return '$count min';
   }
@@ -406,7 +446,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'Salon de coiffure';
+  String get calendarTitle => 'Halim Beauty Center';
 
   @override
   String calendarDetails(String code) {
@@ -470,6 +510,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get walkInSave => 'Ajouter la visite';
+
+  @override
+  String get adminBookForClient => 'Rendez-vous pour une cliente';
+
+  @override
+  String get adminBookForClientHint =>
+      'Choisissez le salon, la styliste, l\'heure et la cliente.';
+
+  @override
+  String get adminBookSave => 'Créer le rendez-vous';
+
+  @override
+  String get adminBookCreated => 'Rendez-vous créé';
+
+  @override
+  String get adminClientSearch => 'Chercher une cliente';
+
+  @override
+  String get noEmployeeHere => 'Aucune styliste active dans ce salon.';
 
   @override
   String get save => 'Enregistrer';
@@ -578,6 +637,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addService => 'Ajouter une prestation';
 
   @override
+  String get serviceTakePhoto => 'Prendre une photo';
+
+  @override
   String get editService => 'Modifier la prestation';
 
   @override
@@ -588,6 +650,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nameAr => 'Nom en arabe';
+
+  @override
+  String get descriptionFr => 'Description en français';
+
+  @override
+  String get descriptionEn => 'Description en anglais';
+
+  @override
+  String get descriptionAr => 'Description en arabe';
 
   @override
   String get priceLabel => 'Prix';
@@ -646,6 +717,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get confirmDelete => 'Supprimer cet élément ?';
+
+  @override
+  String deleteCategory(String name) {
+    return 'Supprimer $name et toutes ses prestations ?';
+  }
 
   @override
   String get confirmStatus => 'Confirmer ce changement ?';
@@ -1123,6 +1199,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get instagramLabel => 'Instagram (facultatif)';
 
   @override
+  String get tiktokLabel => 'TikTok (facultatif)';
+
+  @override
   String get freeSlot => 'Libre';
 
   @override
@@ -1229,6 +1308,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get followInstagram => 'Instagram';
+
+  @override
+  String get followTiktok => 'TikTok';
 
   @override
   String get mapGoogle => 'Google Maps';
@@ -1423,6 +1505,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatRecording => 'Enregistrement…';
 
   @override
+  String chatRecordingTimed(String time) {
+    return 'Enregistrement $time';
+  }
+
+  @override
   String get chatCancelRecording => 'Annuler l\'enregistrement';
 
   @override
@@ -1438,8 +1525,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatPause => 'Pause';
 
   @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatVoice => 'Message vocal';
+
+  @override
+  String get chatCameraDenied =>
+      'Autorisez l\'appareil photo pour envoyer une photo.';
+
+  @override
   String get chatMicDenied =>
-      'Autorisez l\'accès au micro pour envoyer un vocal.';
+      'Autorisez le micro pour envoyer un message vocal.';
 
   @override
   String get chatRecordFailed =>
@@ -1456,6 +1553,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatUploading => 'Envoi…';
 
   @override
+  String get chatMediaFailed => 'Le message n\'a pas pu être envoyé.';
+
+  @override
   String get errorFileTooLarge => 'Le fichier dépasse 10 Mo.';
 
   @override
@@ -1463,6 +1563,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navMessages => 'Messages';
+
+  @override
+  String get adminMessagesEmpty =>
+      'Aucun message entre les clientes et les employées.';
 
   @override
   String get conversationsEmptyTitle => 'Aucune discussion';

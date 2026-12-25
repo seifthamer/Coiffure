@@ -6,6 +6,8 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/utils/tunis_time.dart';
 import '../../core/widgets/navigation_chrome.dart';
 import '../../core/widgets/sb_pill_nav.dart';
+import '../chat/conversations.dart';
+import '../chat/conversations_screen.dart';
 import '../employee/employee_repository.dart';
 import 'admin_dock.dart';
 import 'admin_repository.dart';
@@ -21,7 +23,8 @@ class AdminShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final index = ref.watch(adminTabProvider).clamp(0, 3);
+    final index = ref.watch(adminTabProvider).clamp(0, 4);
+    final unread = ref.watch(unreadChatCountProvider);
     final today = isoDate(tunisToday());
     final pending =
         ref.watch(teamProvider('pending')).asData?.value.length ?? 0;
@@ -49,6 +52,7 @@ class AdminShell extends ConsumerWidget {
                 children: const [
                   DashboardScreen(),
                   AdminBookingsScreen(),
+                  ConversationsScreen(),
                   TeamScreen(),
                   AdminSettingsScreen(),
                 ],
@@ -71,6 +75,11 @@ class AdminShell extends ConsumerWidget {
                     icon: Icons.event_note_rounded,
                     label: l10n.navBookShort,
                     badge: openBookings,
+                  ),
+                  SbNavItem(
+                    icon: Icons.forum_rounded,
+                    label: l10n.navMessages,
+                    badge: unread,
                   ),
                   SbNavItem(
                     icon: Icons.groups_rounded,

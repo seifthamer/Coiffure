@@ -22,11 +22,22 @@ class PreferencesPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.preferencesTitle,
-          style: Theme.of(context).textTheme.titleLarge,
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpace.xs,
+            0,
+            AppSpace.xs,
+            AppSpace.xs,
+          ),
+          child: Text(
+            l10n.preferencesTitle.toUpperCase(),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.text.withValues(alpha: 0.55),
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
+          ),
         ),
-        const SizedBox(height: AppSpace.xs),
         SbCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,9 +117,10 @@ class PreferencesPanel extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(color: colors.brass),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: colors.brass,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               Row(
                 children: [
@@ -155,7 +167,7 @@ class PreferencesPanel extends ConsumerWidget {
                       l10n.hapticsLabel,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.labelLarge,
                     ),
                   ),
                   Switch(
@@ -192,7 +204,7 @@ class _Heading extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
       ],

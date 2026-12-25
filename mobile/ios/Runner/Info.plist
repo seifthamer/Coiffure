@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Salon de coiffure</string>
+		<string>Halim Beauty Center</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>Salon de coiffure</string>
+		<string>Halim Beauty Center</string>
 		<key>NSAppTransportSecurity</key>
 		<dict>
 			<key>NSAllowsLocalNetworking</key>
@@ -33,6 +33,10 @@
 		<string>The microphone is used to record voice messages in the chat.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Super Barber uses your location to center the map and place the pin.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Halim Beauty Center uses the camera to send a photo in a conversation.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Halim Beauty Center uses the microphone to send a voice message.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>
@@ -81,9 +85,9 @@
 		<array>
 			<string>tel</string>
 		</array>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
-</dict>
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>remote-notification</string>
+		</array>
+	</dict>
 </plist>

@@ -3,8 +3,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http_parser/http_parser.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/dio_client.dart';
 
@@ -66,6 +68,9 @@ class ChatMessage {
     required this.createdAt,
     this.kind = 'text',
     this.attachment,
+    this.mediaUrl = '',
+    this.mediaMime = '',
+    this.durationMs = 0,
   });
 
   final String id;
@@ -73,26 +78,37 @@ class ChatMessage {
   final String senderId;
   final String senderRole;
   final String senderName;
+  final String kind;
   final String text;
+  final ChatAttachment? attachment;
+  final String mediaUrl;
+  final String mediaMime;
+  final int durationMs;
   final DateTime createdAt;
 
-  /// `text`, `audio` (voice note) or `file` (document).
-  final String kind;
-  final ChatAttachment? attachment;
-
-  bool get isVoice => kind == 'audio' && attachment != null;
+  bool get isVoice =>
+      (kind == 'audio' && attachment != null) ||
+      (kind == 'voice' && mediaUrl.isNotEmpty);
   bool get isFile => kind == 'file' && attachment != null;
+  bool get isImage =>
+      (kind == 'image' && mediaUrl.isNotEmpty) ||
+      (isFile && (attachment?.isImage ?? false));
 
-  /// One-line summary in any language, e.g. for notifications.
-  String get preview {
-    final file = attachment;
-    if (isVoice) {
-      final ms = file!.durationMs;
-      return ms == null ? '🎤' : '🎤 ${formatVoiceDuration(ms)}';
+  /// One-line summary for conversation lists and notifications.
+  String preview(AppLocalizations l10n) {
+    if (kind == 'audio' || kind == 'voice') {
+      final ms = attachment?.durationMs ?? (durationMs > 0 ? durationMs : null);
+      return ms == null
+          ? l10n.chatVoice
+          : '${l10n.chatVoice} ${formatVoiceDuration(ms)}';
     }
-    if (isFile) {
-      return text.isEmpty ? '📎 ${file!.name}' : '📎 ${file!.name} · $text';
+    if (kind == 'file') {
+      final name = attachment?.name ?? '';
+      if (text.trim().isEmpty) return name.isEmpty ? l10n.chatAttach : name;
+      return name.isEmpty ? text : '$name · $text';
     }
+    if (text.trim().isNotEmpty) return text;
+    if (kind == 'image') return l10n.chatPhoto;
     return text;
   }
 
@@ -106,9 +122,14 @@ class ChatMessage {
       senderId: '${json['senderId'] ?? ''}',
       senderRole: '${json['senderRole'] ?? ''}',
       senderName: '${json['senderName'] ?? ''}',
-      text: '${json['text'] ?? ''}',
       kind: '${json['kind'] ?? 'text'}',
+      text: '${json['text'] ?? ''}',
       attachment: ChatAttachment.fromJson(json['attachment']),
+      mediaUrl: json['media'] is Map ? '${json['media']['url'] ?? ''}' : '',
+      mediaMime: json['media'] is Map ? '${json['media']['mime'] ?? ''}' : '',
+      durationMs: json['media'] is Map && json['media']['durationMs'] is num
+          ? (json['media']['durationMs'] as num).toInt()
+          : 0,
       createdAt:
           DateTime.tryParse('${json['createdAt']}') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
@@ -124,7 +145,9 @@ class Conversation {
     required this.startTime,
     required this.status,
     required this.clientName,
+    this.clientAvatarUrl = '',
     required this.employeeName,
+    this.employeeAvatarUrl = '',
     required this.locationName,
     required this.lastMessage,
     required this.unreadCount,
@@ -136,7 +159,9 @@ class Conversation {
   final String startTime;
   final String status;
   final String clientName;
+  final String clientAvatarUrl;
   final String employeeName;
+  final String employeeAvatarUrl;
   final String locationName;
   final ChatMessage lastMessage;
   final int unreadCount;
@@ -150,7 +175,9 @@ class Conversation {
       startTime: '${json['startTime'] ?? ''}',
       status: '${json['status'] ?? ''}',
       clientName: '${json['clientName'] ?? ''}',
+      clientAvatarUrl: '${json['clientAvatarUrl'] ?? ''}',
       employeeName: '${json['employeeName'] ?? ''}',
+      employeeAvatarUrl: '${json['employeeAvatarUrl'] ?? ''}',
       locationName: '${json['locationName'] ?? ''}',
       lastMessage: ChatMessage.fromJson(
         last is Map ? Map<String, dynamic>.from(last) : const {},
@@ -166,6 +193,7 @@ class ChatRepository {
   ChatRepository(this._dio);
 
   final Dio _dio;
+  final _mediaCache = <String, Uint8List>{};
 
   Future<List<ChatMessage>> fetch(String bookingId, {String? after}) {
     return _send(() async {
@@ -246,6 +274,41 @@ class ChatRepository {
     });
   }
 
+  Future<ChatMessage> sendMedia(
+    String bookingId, {
+    required String kind,
+    required Uint8List bytes,
+    required String filename,
+    required String mime,
+    int durationMs = 0,
+  }) {
+    return _send(() async {
+      final parts = mime.split('/');
+      final response = await _dio.post<dynamic>(
+        '/api/chat/bookings/$bookingId/messages/media',
+        data: FormData.fromMap({
+          'kind': kind,
+          if (durationMs > 0) 'durationMs': '$durationMs',
+          'file': MultipartFile.fromBytes(
+            bytes,
+            filename: filename,
+            contentType: MediaType(
+              parts.first,
+              parts.length > 1 ? parts.last : 'octet-stream',
+            ),
+          ),
+        }),
+        options: Options(
+          sendTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      final message = unwrapData(response)['message'];
+      if (message is! Map) throw const ApiException('INTERNAL');
+      return ChatMessage.fromJson(Map<String, dynamic>.from(message));
+    });
+  }
+
   /// Recently fetched attachments, kept so images and voice notes do not
   /// download again on every rebuild. Bounded to stay small.
   final _bytes = <String, Uint8List>{};
@@ -271,6 +334,23 @@ class ChatRepository {
         total -= _bytes.remove(_bytes.keys.first)!.length;
       }
       _bytes[attachment.id] = bytes;
+      return bytes;
+    });
+  }
+
+  Future<Uint8List> mediaBytes(String url) {
+    final cached = _mediaCache[url];
+    if (cached != null) return Future.value(cached);
+    return _send(() async {
+      final response = await _dio.get<List<int>>(
+        url,
+        options: Options(
+          responseType: ResponseType.bytes,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+      final bytes = Uint8List.fromList(response.data ?? const []);
+      if (bytes.isNotEmpty) _mediaCache[url] = bytes;
       return bytes;
     });
   }

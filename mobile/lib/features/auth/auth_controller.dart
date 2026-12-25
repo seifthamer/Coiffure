@@ -5,6 +5,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/network/dio_client.dart';
 import '../../core/storage/token_storage.dart';
 import 'auth_repository.dart';
+import 'google_identity.dart';
 
 /// Work to do just before signing out, while the session still works.
 class LogoutHooks {
@@ -158,6 +159,7 @@ class AuthController extends Notifier<AuthState> {
       }
     } catch (_) {}
     await _storage.clear();
+    await signOutGoogle();
     state = const AuthState(ready: true);
   }
 

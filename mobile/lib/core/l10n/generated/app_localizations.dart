@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -103,7 +100,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Salon de coiffure'**
+  /// **'Halim Beauty Center'**
   String get appTitle;
 
   /// No description provided for @bookAppointment.
@@ -469,7 +466,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Logo Salon de coiffure'**
+  /// **'Logo Halim Beauty Center'**
   String get logoLabel;
 
   /// No description provided for @showPassword.
@@ -739,7 +736,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryHaircuts.
   ///
   /// In fr, this message translates to:
-  /// **'Coiffure'**
+  /// **'Coupes'**
   String get categoryHaircuts;
 
   /// No description provided for @categoryStyling.
@@ -802,6 +799,54 @@ abstract class AppLocalizations {
   /// **'Mariage'**
   String get categoryBridal;
 
+  /// No description provided for @categoryPermanent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maquillage permanent et piercing'**
+  String get categoryPermanent;
+
+  /// No description provided for @categoryCoiffure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coiffure'**
+  String get categoryCoiffure;
+
+  /// No description provided for @sectionHairStyling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coiffage'**
+  String get sectionHairStyling;
+
+  /// No description provided for @sectionHairTreatments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soins capillaires'**
+  String get sectionHairTreatments;
+
+  /// No description provided for @sectionHairCuts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coupe et coloration'**
+  String get sectionHairCuts;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get filterAll;
+
+  /// No description provided for @sectionPiercing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piercing'**
+  String get sectionPiercing;
+
+  /// No description provided for @sectionPermanentMakeup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maquillage permanent'**
+  String get sectionPermanentMakeup;
+
   /// No description provided for @noServices.
   ///
   /// In fr, this message translates to:
@@ -856,6 +901,30 @@ abstract class AppLocalizations {
   /// **'{amount} TND'**
   String priceAmount(String amount);
 
+  /// No description provided for @priceFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès {price}'**
+  String priceFrom(String price);
+
+  /// No description provided for @pricePerPiece.
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} / pièce'**
+  String pricePerPiece(String price);
+
+  /// No description provided for @priceFromLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix à partir de'**
+  String get priceFromLabel;
+
+  /// No description provided for @pricePerPieceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix par pièce'**
+  String get pricePerPieceLabel;
+
   /// No description provided for @durationMinutes.
   ///
   /// In fr, this message translates to:
@@ -871,7 +940,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Salon de coiffure'**
+  /// **'Halim Beauty Center'**
   String get calendarTitle;
 
   /// No description provided for @calendarDetails.
@@ -987,6 +1056,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter la visite'**
   String get walkInSave;
+
+  /// No description provided for @adminBookForClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous pour une cliente'**
+  String get adminBookForClient;
+
+  /// No description provided for @adminBookForClientHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le salon, la styliste, l\'heure et la cliente.'**
+  String get adminBookForClientHint;
+
+  /// No description provided for @adminBookSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le rendez-vous'**
+  String get adminBookSave;
+
+  /// No description provided for @adminBookCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous créé'**
+  String get adminBookCreated;
+
+  /// No description provided for @adminClientSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher une cliente'**
+  String get adminClientSearch;
+
+  /// No description provided for @noEmployeeHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune styliste active dans ce salon.'**
+  String get noEmployeeHere;
 
   /// No description provided for @save.
   ///
@@ -1186,6 +1291,12 @@ abstract class AppLocalizations {
   /// **'Ajouter une prestation'**
   String get addService;
 
+  /// No description provided for @serviceTakePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get serviceTakePhoto;
+
   /// No description provided for @editService.
   ///
   /// In fr, this message translates to:
@@ -1209,6 +1320,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nom en arabe'**
   String get nameAr;
+
+  /// No description provided for @descriptionFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description en français'**
+  String get descriptionFr;
+
+  /// No description provided for @descriptionEn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description en anglais'**
+  String get descriptionEn;
+
+  /// No description provided for @descriptionAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description en arabe'**
+  String get descriptionAr;
 
   /// No description provided for @priceLabel.
   ///
@@ -1317,6 +1446,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Supprimer cet élément ?'**
   String get confirmDelete;
+
+  /// No description provided for @deleteCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer {name} et toutes ses prestations ?'**
+  String deleteCategory(String name);
 
   /// No description provided for @confirmStatus.
   ///
@@ -2224,6 +2359,12 @@ abstract class AppLocalizations {
   /// **'Instagram (facultatif)'**
   String get instagramLabel;
 
+  /// No description provided for @tiktokLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'TikTok (facultatif)'**
+  String get tiktokLabel;
+
   /// No description provided for @freeSlot.
   ///
   /// In fr, this message translates to:
@@ -2427,6 +2568,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Instagram'**
   String get followInstagram;
+
+  /// No description provided for @followTiktok.
+  ///
+  /// In fr, this message translates to:
+  /// **'TikTok'**
+  String get followTiktok;
 
   /// No description provided for @mapGoogle.
   ///
@@ -2794,6 +2941,12 @@ abstract class AppLocalizations {
   /// **'Enregistrement…'**
   String get chatRecording;
 
+  /// No description provided for @chatRecordingTimed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement {time}'**
+  String chatRecordingTimed(String time);
+
   /// No description provided for @chatCancelRecording.
   ///
   /// In fr, this message translates to:
@@ -2824,10 +2977,28 @@ abstract class AppLocalizations {
   /// **'Pause'**
   String get chatPause;
 
+  /// No description provided for @chatPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get chatVoice;
+
+  /// No description provided for @chatCameraDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez l\'appareil photo pour envoyer une photo.'**
+  String get chatCameraDenied;
+
   /// No description provided for @chatMicDenied.
   ///
   /// In fr, this message translates to:
-  /// **'Autorisez l\'accès au micro pour envoyer un vocal.'**
+  /// **'Autorisez le micro pour envoyer un message vocal.'**
   String get chatMicDenied;
 
   /// No description provided for @chatRecordFailed.
@@ -2854,6 +3025,12 @@ abstract class AppLocalizations {
   /// **'Envoi…'**
   String get chatUploading;
 
+  /// No description provided for @chatMediaFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le message n\'a pas pu être envoyé.'**
+  String get chatMediaFailed;
+
   /// No description provided for @errorFileTooLarge.
   ///
   /// In fr, this message translates to:
@@ -2871,6 +3048,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Messages'**
   String get navMessages;
+
+  /// No description provided for @adminMessagesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message entre les clientes et les employées.'**
+  String get adminMessagesEmpty;
 
   /// No description provided for @conversationsEmptyTitle.
   ///

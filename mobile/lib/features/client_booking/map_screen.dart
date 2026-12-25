@@ -343,7 +343,7 @@ class _MapScreenState extends State<MapScreen> {
                     children: [
                       Row(
                         children: [
-                          _RoundControl(child: BackButton(color: colors.ink)),
+                          _RoundControl(child: BackButton(color: colors.text)),
                           const SizedBox(width: AppSpace.xs),
                           Expanded(
                             child: _SearchField(
@@ -389,7 +389,7 @@ class _MapScreenState extends State<MapScreen> {
                           _style == MapStyle.satellite
                               ? Icons.satellite_alt_rounded
                               : Icons.layers_rounded,
-                          color: colors.ink,
+                          color: colors.text,
                         ),
                       ),
                     ),
@@ -398,7 +398,7 @@ class _MapScreenState extends State<MapScreen> {
                       child: IconButton(
                         tooltip: l10n.mapZoomIn,
                         onPressed: () => _zoom(1),
-                        icon: Icon(Icons.add_rounded, color: colors.ink),
+                        icon: Icon(Icons.add_rounded, color: colors.text),
                       ),
                     ),
                     const SizedBox(height: AppSpace.xs),
@@ -406,7 +406,7 @@ class _MapScreenState extends State<MapScreen> {
                       child: IconButton(
                         tooltip: l10n.mapZoomOut,
                         onPressed: () => _zoom(-1),
-                        icon: Icon(Icons.remove_rounded, color: colors.ink),
+                        icon: Icon(Icons.remove_rounded, color: colors.text),
                       ),
                     ),
                     const SizedBox(height: AppSpace.xs),
@@ -424,7 +424,7 @@ class _MapScreenState extends State<MapScreen> {
                               )
                             : Icon(
                                 Icons.my_location_rounded,
-                                color: _me == null ? colors.ink : colors.brass,
+                                color: _me == null ? colors.text : colors.brass,
                               ),
                       ),
                     ),
@@ -435,7 +435,7 @@ class _MapScreenState extends State<MapScreen> {
                         onPressed: () => _focus(_point),
                         icon: Icon(
                           Icons.filter_center_focus_rounded,
-                          color: colors.ink,
+                          color: colors.text,
                         ),
                       ),
                     ),
@@ -593,7 +593,7 @@ class _SearchField extends StatelessWidget {
               ? null
               : IconButton(
                   onPressed: onClear,
-                  icon: Icon(Icons.close_rounded, color: colors.ink),
+                  icon: Icon(Icons.close_rounded, color: colors.text),
                 ),
           contentPadding: const EdgeInsetsDirectional.symmetric(
             horizontal: AppSpace.sm,
@@ -760,7 +760,7 @@ class _DirectionsButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     return Material(
-      color: colors.ink,
+      color: colors.surface,
       borderRadius: BorderRadius.circular(AppRadius.chip),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -780,7 +780,7 @@ class _DirectionsButton extends StatelessWidget {
                   l10n.openItinerary,
                   style: Theme.of(
                     context,
-                  ).textTheme.labelLarge?.copyWith(color: colors.bone),
+                  ).textTheme.labelLarge?.copyWith(color: colors.text),
                 ),
               ],
             ),

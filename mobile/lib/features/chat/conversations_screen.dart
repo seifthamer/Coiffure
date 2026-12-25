@@ -25,8 +25,11 @@ class ConversationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final rows = ref.watch(conversationsProvider);
-    final isClient = ref.watch(authControllerProvider).user?.role == 'client';
-    Future<void> reload() => ref.read(conversationsProvider.notifier).reload();
+    final role = ref.watch(authControllerProvider).user?.role;
+    final isClient = role == 'client';
+    final isAdmin = role == 'admin';
+    Future<void> reload() =>
+        ref.read(conversationsProvider.notifier).reload();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navMessages)),
       body: rows.when(
@@ -44,6 +47,8 @@ class ConversationsScreen extends ConsumerWidget {
                       title: l10n.conversationsEmptyTitle,
                       body: isClient
                           ? l10n.conversationsEmptyClient
+                          : isAdmin
+                          ? l10n.adminMessagesEmpty
                           : l10n.conversationsEmptyStaff,
                       icon: Icons.forum_outlined,
                     ),
@@ -59,6 +64,7 @@ class ConversationsScreen extends ConsumerWidget {
                   itemBuilder: (context, index) => _ConversationTile(
                     conversation: items[index],
                     isClient: isClient,
+                    isAdmin: isAdmin,
                   ),
                 ),
         ),
@@ -68,10 +74,15 @@ class ConversationsScreen extends ConsumerWidget {
 }
 
 class _ConversationTile extends StatelessWidget {
-  const _ConversationTile({required this.conversation, required this.isClient});
+  const _ConversationTile({
+    required this.conversation,
+    required this.isClient,
+    this.isAdmin = false,
+  });
 
   final Conversation conversation;
   final bool isClient;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -79,19 +90,33 @@ class _ConversationTile extends StatelessWidget {
     final colors = context.colors;
     final text = Theme.of(context).textTheme;
     final language = Localizations.localeOf(context).languageCode;
-    final peer = isClient ? conversation.employeeName : conversation.clientName;
+    final client = conversation.clientName.trim();
+    final employee = conversation.employeeName.trim();
+    final peer = isAdmin
+        ? _pair(client, employee, conversation.code)
+        : isClient
+        ? employee
+        : client;
     final name = peer.trim().isEmpty ? conversation.code : peer;
+    final photo = isClient
+        ? conversation.employeeAvatarUrl
+        : conversation.clientAvatarUrl.isNotEmpty
+        ? conversation.clientAvatarUrl
+        : conversation.employeeAvatarUrl;
     final unread = conversation.unreadCount;
     final last = conversation.lastMessage;
-    final subtitle =
-        '${formatIsoDate(conversation.date, language)} · '
+    final subtitle = '${formatIsoDate(conversation.date, language)} · '
         '${conversation.startTime} · ${conversation.code}';
     return ListTile(
       contentPadding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpace.sm,
         vertical: AppSpace.xs / 2,
       ),
-      leading: PersonAvatar(name: name, radius: 22),
+      leading: PersonAvatar(
+        name: name,
+        imageUrl: photo.isEmpty ? null : photo,
+        radius: 22,
+      ),
       title: Row(
         children: [
           Expanded(
@@ -114,7 +139,7 @@ class _ConversationTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  last.isVoice ? '🎤 ${l10n.chatVoiceMessage}' : last.preview,
+                  last.preview(l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodyMedium?.copyWith(
@@ -145,8 +170,20 @@ class _ConversationTile extends StatelessWidget {
           Text(subtitle, style: text.bodySmall),
         ],
       ),
-      onTap: () => openBookingChat(context, conversation.bookingId, name),
+      onTap: () => openBookingChat(
+        context,
+        conversation.bookingId,
+        name,
+        avatarUrl: photo,
+      ),
     );
+  }
+
+  String _pair(String client, String employee, String code) {
+    if (client.isEmpty && employee.isEmpty) return code;
+    if (client.isEmpty) return employee;
+    if (employee.isEmpty) return client;
+    return '$client · $employee';
   }
 
   String _when(BuildContext context, DateTime at) {

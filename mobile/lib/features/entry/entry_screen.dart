@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/brand_logo.dart';
@@ -174,8 +175,9 @@ class _RoleCard extends StatelessWidget {
             height: AppLayout.minTarget,
             alignment: Alignment.center,
             decoration: BoxDecoration(
+              gradient: featured ? AppPalette.goldGradient : null,
               color: featured
-                  ? colors.brass
+                  ? null
                   : colors.brass.withValues(alpha: 0.14),
               shape: BoxShape.circle,
               border: featured

@@ -69,13 +69,17 @@ function formatDuration(ms) {
 
 /** Notification text. Attachments get an icon so it reads in any language. */
 function previewText(message) {
-  if (message.kind === 'audio') {
-    const length = message.attachment?.durationMs ? ` ${formatDuration(message.attachment.durationMs)}` : '';
+  if (message.kind === 'audio' || message.kind === 'voice') {
+    const duration = message.attachment?.durationMs ?? message.media?.durationMs;
+    const length = duration ? ` ${formatDuration(duration)}` : '';
     return `🎤${length}`;
   }
   if (message.kind === 'file') {
     const name = message.attachment?.name || '';
     return message.text ? `📎 ${name} · ${message.text}` : `📎 ${name}`;
+  }
+  if (message.kind === 'image') {
+    return message.text || 'Photo';
   }
   return message.text;
 }

@@ -125,6 +125,7 @@ async function generateSlots({
   employeeId,
   date,
   serviceIds,
+  durationMin: storedDuration,
   excludeBookingId,
   ignoreLead = false,
 }) {
@@ -134,8 +135,9 @@ async function generateSlots({
   const location = await Location.findOne({ _id: locationId, isActive: true });
   if (!location) throw new AppError(404, 'NOT_FOUND', 'Location not found');
 
-  const services = await loadActiveServices(serviceIds);
-  const durationMin = services.reduce((sum, service) => sum + service.durationMin, 0);
+  const durationMin = Number.isFinite(storedDuration) && storedDuration > 0
+    ? storedDuration
+    : (await loadActiveServices(serviceIds)).reduce((sum, service) => sum + service.durationMin, 0);
   const dateObj = dayjs.tz(date, 'YYYY-MM-DD', TZ);
   const weekday = dateObj.day();
   const opening = (location.openingHours || []).find((hour) => hour.day === weekday);

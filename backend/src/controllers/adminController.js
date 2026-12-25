@@ -1,6 +1,7 @@
 const { AppError } = require('../utils/errors');
 const { ok } = require('../utils/http');
 const admin = require('../services/adminService');
+const { commitPhoto, removeStoredPhoto } = require('../middleware/servicePhoto');
 
 async function employees(req, res) {
   res.json(ok({ employees: await admin.listEmployees(req.validated.query.status) }));
@@ -61,7 +62,10 @@ async function updateLocation(req, res) {
 }
 
 async function services(req, res) {
-  res.json(ok({ services: await admin.listServices() }));
+  res.json(ok({
+    services: await admin.listServices(),
+    hiddenCategories: await admin.hiddenCategories(),
+  }));
 }
 
 async function createService(req, res) {
@@ -79,8 +83,30 @@ async function deleteService(req, res) {
   res.json(ok({ deleted: true }));
 }
 
+async function uploadServicePhoto(req, res) {
+  if (!req.file) throw new AppError(400, 'VALIDATION_ERROR', 'Photo required');
+  const image = commitPhoto(req.file);
+  try {
+    const service = await admin.setServicePhoto(req.validated.params.id, image);
+    res.json(ok({ service }));
+  } catch (error) {
+    removeStoredPhoto(image);
+    throw error;
+  }
+}
+
+async function deleteCategory(req, res) {
+  await admin.deleteCategory(req.validated.params.category);
+  res.json(ok({ deleted: true }));
+}
+
 async function bookings(req, res) {
   res.json(ok({ bookings: await admin.adminBookings(req.validated.query) }));
+}
+
+async function createBooking(req, res) {
+  const booking = await admin.adminCreateBooking(req.validated.body);
+  res.status(201).json(ok({ booking }));
 }
 
 async function updateBooking(req, res) {
@@ -113,7 +139,10 @@ module.exports = {
   createService,
   updateService,
   deleteService,
+  uploadServicePhoto,
+  deleteCategory,
   bookings,
+  createBooking,
   updateBooking,
   stats,
   wallet,

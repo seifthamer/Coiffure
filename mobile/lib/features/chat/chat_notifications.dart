@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../router/app_router.dart';
 import '../auth/auth_controller.dart';
 import 'chat_realtime.dart';
+import 'chat_repository.dart';
 import 'push_notifications.dart';
 
 const _channel = AndroidNotificationDetails(
@@ -23,6 +24,26 @@ bool get _supported =>
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS);
+
+String _notice(ChatMessage message) {
+  if (message.text.trim().isNotEmpty) return message.text;
+  final code = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  if (message.kind == 'image') {
+    return code == 'ar' ? 'صورة' : 'Photo';
+  }
+  if (message.kind == 'voice' || message.kind == 'audio') {
+    return code == 'ar'
+        ? 'رسالة صوتية'
+        : code == 'en'
+        ? 'Voice message'
+        : 'Message vocal';
+  }
+  if (message.kind == 'file') {
+    final name = message.attachment?.name ?? '';
+    return name.isEmpty ? message.text : name;
+  }
+  return message.text;
+}
 
 /// Shows a system notification for each incoming chat message, except for
 /// the conversation already on screen, and opens that chat on tap.
@@ -107,7 +128,7 @@ class ChatNotifications {
     await _plugin.show(
       id: incoming.bookingId.hashCode & 0x7fffffff,
       title: title,
-      body: incoming.message.preview,
+      body: _notice(incoming.message),
       notificationDetails: const NotificationDetails(
         android: _channel,
         iOS: DarwinNotificationDetails(),

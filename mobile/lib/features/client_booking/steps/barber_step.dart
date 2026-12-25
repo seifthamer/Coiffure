@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/person_avatar.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/sb_refresh.dart';
 import '../../../core/widgets/sb_card.dart';
@@ -148,7 +149,13 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final image = avatarUrl;
+    final resolved = resolveAvatarUrl(avatarUrl);
+    final letters = Text(
+      initials,
+      style: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: colors.ink),
+    );
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -158,13 +165,18 @@ class _Avatar extends StatelessWidget {
       child: CircleAvatar(
         radius: AppSpace.md,
         backgroundColor: colors.brass,
-        foregroundImage: image == null ? null : NetworkImage(image),
-        child: Text(
-          initials,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: colors.ink),
-        ),
+        child: resolved == null
+            ? letters
+            : ClipOval(
+                child: Image.network(
+                  resolved,
+                  width: AppSpace.md * 2,
+                  height: AppSpace.md * 2,
+                  fit: BoxFit.cover,
+                  headers: avatarHeaders(resolved),
+                  errorBuilder: (_, _, _) => letters,
+                ),
+              ),
       ),
     );
   }

@@ -129,19 +129,6 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                 onPressed: () => openLink(booking.mapLink),
               ),
             ],
-            if (booking.clientPhone.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.sm),
-              SbButton(
-                label: l10n.callSalon,
-                onPressed: () => callPhone(booking.clientPhone),
-              ),
-              const SizedBox(height: AppSpace.xs),
-              SbButton(
-                label: l10n.whatsapp,
-                variant: SbButtonVariant.secondary,
-                onPressed: () => openWhatsapp(booking.clientPhone),
-              ),
-            ],
           ],
         ),
       ),

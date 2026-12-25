@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const Availability = require('../models/Availability');
 const Booking = require('../models/Booking');
+const Catalog = require('../models/Catalog');
+const { SERVICE_CATEGORIES } = require('../constants/serviceCategories');
 const Client = require('../models/Client');
 const Location = require('../models/Location');
 const RefreshToken = require('../models/RefreshToken');
@@ -10,7 +12,14 @@ const User = require('../models/User');
 const env = require('../config/env');
 const { AppError } = require('../utils/errors');
 const { nowInTunis } = require('../utils/time');
-const { listBookings, presentBooking, rescheduleBooking, setBookingStatus } = require('./bookingService');
+const { removeStoredPhoto } = require('../middleware/servicePhoto');
+const {
+  createAssignedBooking,
+  listBookings,
+  presentBooking,
+  rescheduleBooking,
+  setBookingStatus,
+} = require('./bookingService');
 const { readAvailability, toPublicUser } = require('./meService');
 
 const BCRYPT_COST = 12;
@@ -189,6 +198,7 @@ function toLocation(location) {
     mapLink: location.mapLink || '',
     facebook: location.facebook || '',
     instagram: location.instagram || '',
+    tiktok: location.tiktok || '',
     openingHours: location.openingHours.map((hour) => ({
       day: hour.day,
       open: hour.open,
@@ -199,12 +209,13 @@ function toLocation(location) {
   };
 }
 
-function toClient(client, lastVisit) {
+function toClient(client, lastVisit, avatarUrl) {
   return {
     id: String(client._id),
     fullName: client.fullName,
     phone: client.phone,
     profession: client.profession || '',
+    avatarUrl: avatarUrl || '',
     lastVisit: lastVisit || null,
     createdAt: client.createdAt,
   };
@@ -213,14 +224,26 @@ function toClient(client, lastVisit) {
 async function listClients() {
   const rows = await Client.find().sort({ createdAt: -1 });
   const phones = rows.map((row) => row.phone);
-  const visits = phones.length
-    ? await Booking.aggregate([
-      { $match: { status: 'completed', 'client.phone': { $in: phones } } },
-      { $group: { _id: '$client.phone', lastVisit: { $max: '$date' } } },
-    ])
-    : [];
+  const [visits, accounts] = await Promise.all([
+    phones.length
+      ? Booking.aggregate([
+        { $match: { status: 'completed', 'client.phone': { $in: phones } } },
+        { $group: { _id: '$client.phone', lastVisit: { $max: '$date' } } },
+      ])
+      : [],
+    phones.length
+      ? User.find({ role: 'client', phone: { $in: phones } }).select('phone avatarUrl')
+      : [],
+  ]);
   const lastByPhone = new Map(visits.map((item) => [item._id, item.lastVisit]));
-  return rows.map((row) => toClient(row, lastByPhone.get(row.phone)));
+  const avatarByPhone = new Map(
+    accounts.filter((account) => account.avatarUrl).map((account) => [account.phone, account.avatarUrl]),
+  );
+  return rows.map((row) => toClient(
+    row,
+    lastByPhone.get(row.phone),
+    avatarByPhone.get(row.phone),
+  ));
 }
 
 async function createClient(body) {
@@ -277,17 +300,32 @@ async function updateLocation(id, body) {
   location.mapLink = body.mapLink || '';
   location.facebook = body.facebook || '';
   location.instagram = body.instagram || '';
+  location.tiktok = body.tiktok || '';
   location.openingHours = body.openingHours;
   await location.save();
   return toLocation(location);
+}
+
+function localizedText(value) {
+  return {
+    fr: value?.fr || '',
+    ar: value?.ar || '',
+    en: value?.en || '',
+  };
 }
 
 function toService(service) {
   return {
     id: String(service._id),
     name: { fr: service.name.fr, ar: service.name.ar, en: service.name.en },
+    description: localizedText(service.description),
     category: service.category,
+    section: service.section || '',
+    sortOrder: service.sortOrder || 0,
     price: service.price,
+    priceFrom: Boolean(service.priceFrom),
+    unit: service.unit || '',
+    image: service.image || '',
     durationMin: service.durationMin,
     isActive: service.isActive,
   };
@@ -303,6 +341,10 @@ async function createService(body) {
     ...body,
     name: { ...body.name, en: body.name.en || body.name.fr },
   });
+  await Catalog.updateOne(
+    { key: 'catalog' },
+    { $pull: { hiddenCategories: service.category } },
+  );
   return toService(service);
 }
 
@@ -311,6 +353,12 @@ async function updateService(id, body) {
   if (!service) throw new AppError(404, 'NOT_FOUND', 'Service not found');
   service.name = { ...body.name, en: body.name.en || body.name.fr };
   service.category = body.category;
+  if (body.description) service.description = localizedText(body.description);
+  if (body.section !== undefined) service.section = body.section;
+  if (body.sortOrder !== undefined) service.sortOrder = body.sortOrder;
+  if (body.priceFrom !== undefined) service.priceFrom = body.priceFrom;
+  if (body.unit !== undefined) service.unit = body.unit;
+  if (body.image !== undefined) service.image = body.image;
   service.price = body.price;
   service.durationMin = body.durationMin;
   service.isActive = body.isActive;
@@ -318,15 +366,72 @@ async function updateService(id, body) {
   return toService(service);
 }
 
+async function setServicePhoto(id, image) {
+  const service = await Service.findById(id);
+  if (!service) throw new AppError(404, 'NOT_FOUND', 'Service not found');
+  const previous = service.image;
+  service.image = image;
+  await service.save();
+  if (previous && previous !== image) removeStoredPhoto(previous);
+  return toService(service);
+}
+
 async function deleteService(id) {
-  const used = await Booking.exists({ serviceIds: id });
-  if (used) throw new AppError(409, 'IN_USE', 'This service is used by a booking');
   const service = await Service.findByIdAndDelete(id);
   if (!service) throw new AppError(404, 'NOT_FOUND', 'Service not found');
+  removeStoredPhoto(service.image);
+}
+
+async function hiddenCategories() {
+  const catalog = await Catalog.findOne({ key: 'catalog' }).select('hiddenCategories');
+  return catalog?.hiddenCategories || [];
+}
+
+async function deleteCategory(category) {
+  if (!SERVICE_CATEGORIES.includes(category)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Unknown category');
+  }
+  const rows = await Service.find({ category }).select('image');
+  await Service.deleteMany({ category });
+  for (const row of rows) removeStoredPhoto(row.image);
+  await Catalog.updateOne(
+    { key: 'catalog' },
+    { $setOnInsert: { key: 'catalog' }, $addToSet: { hiddenCategories: category } },
+    { upsert: true },
+  );
 }
 
 async function adminBookings(query) {
   return listBookings(query);
+}
+
+async function adminCreateBooking(body) {
+  const phone = body.client.phone;
+  const account = await User.findOne({
+    role: 'client',
+    phone,
+    status: { $in: ['active', 'pending'] },
+  }).select('_id address mapLink');
+  try {
+    await Client.updateOne(
+      { phone },
+      { $setOnInsert: { fullName: body.client.name, phone, profession: '' } },
+      { upsert: true },
+    );
+  } catch (err) {
+    if (!err || err.code !== 11000) throw err;
+  }
+  return createAssignedBooking({
+    ...body,
+    clientUserId: account ? account._id : null,
+    client: {
+      name: body.client.name,
+      phone,
+      whatsapp: phone,
+      address: account?.address || '',
+      mapLink: account?.mapLink || '',
+    },
+  });
 }
 
 async function adminUpdateBooking(id, patch) {
@@ -503,8 +608,12 @@ module.exports = {
   listServices,
   createService,
   updateService,
+  setServicePhoto,
   deleteService,
+  hiddenCategories,
+  deleteCategory,
   adminBookings,
+  adminCreateBooking,
   adminUpdateBooking,
   stats,
   wallet,

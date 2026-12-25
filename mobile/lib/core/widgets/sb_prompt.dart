@@ -116,9 +116,7 @@ class _ClayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final foreground = Theme.of(context).brightness == Brightness.dark
-        ? colors.ink
-        : colors.bone;
+    final foreground = colors.ink;
     final radius = BorderRadius.circular(AppRadius.control);
     return Semantics(
       button: true,

@@ -40,7 +40,7 @@ class BarbersSection extends ConsumerWidget {
           onViewAll: () {
             tick();
             ref.read(teamSegmentProvider.notifier).state = 'active';
-            ref.read(adminTabProvider.notifier).state = 2;
+            ref.read(adminTabProvider.notifier).state = 3;
           },
         ),
         team.when(
@@ -120,51 +120,48 @@ class _BarberCard extends StatelessWidget {
       semanticLabel: salon.isEmpty
           ? '${person.fullName}, $duty'
           : '${person.fullName}, $salon, $duty',
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpace.sm),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            PersonAvatar(name: person.fullName, imageUrl: person.avatarUrl),
-            const SizedBox(height: AppSpace.sm),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          PersonAvatar(name: person.fullName, imageUrl: person.avatarUrl),
+          const SizedBox(height: AppSpace.sm),
+          Text(
+            person.fullName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          if (salon.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.xs / 2),
             Text(
-              person.fullName,
+              salon,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            if (salon.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.xs / 2),
-              Text(
-                salon,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-            const SizedBox(height: AppSpace.sm),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-                  child: const SizedBox.square(dimension: AppSpace.xs),
-                ),
-                const SizedBox(width: AppSpace.xs),
-                Flexible(
-                  child: Text(
-                    duty,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-        ),
+          const SizedBox(height: AppSpace.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                child: const SizedBox.square(dimension: AppSpace.xs),
+              ),
+              const SizedBox(width: AppSpace.xs),
+              Flexible(
+                child: Text(
+                  duty,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

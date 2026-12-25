@@ -2,14 +2,14 @@ group = "com.javih.add_2_calendar"
 version = "1.0-SNAPSHOT"
 
 buildscript {
-    val kotlinVersion = "2.2.20"
+    val kotlinVersion = "2.4.20"
     repositories {
         google()
         mavenCentral()
     }
 
     dependencies {
-        classpath("com.android.tools.build:gradle:8.11.1")
+        classpath("com.android.tools.build:gradle:9.3.1")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
     }
 }
@@ -27,8 +27,9 @@ plugins {
 
 val agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.substringBefore('.').toInt()
 
-// AGP 9 compiles Kotlin itself. This app uses AGP 8, so the Kotlin plugin
-// still has to be applied or the kotlin {} extension does not exist.
+// AGP 9 compiles Kotlin itself unless built-in Kotlin is turned off.
+// This app keeps android.builtInKotlin=false, so the Kotlin plugin still
+// has to be applied or the kotlin {} extension does not exist.
 val builtInKotlinEnabled =
     agpMajor >= 9 &&
         (providers.gradleProperty("android.builtInKotlin").orNull?.toBoolean() ?: true)

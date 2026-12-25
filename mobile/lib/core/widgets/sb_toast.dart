@@ -83,7 +83,14 @@ void _dismissPopupToast() {
 SnackBar _snackBar(BuildContext context, String message, SbToastKind kind) {
   final l10n = AppLocalizations.of(context);
   final arabic = Localizations.localeOf(context).languageCode == 'ar';
-  final onCard = AppColors.light.bone;
+  final colors = context.colors;
+  final card = switch (kind) {
+    SbToastKind.success => colors.brass,
+    SbToastKind.error => colors.gold,
+    SbToastKind.warning => colors.gold,
+    SbToastKind.info => colors.surface,
+  };
+  final onCard = kind == SbToastKind.info ? colors.text : colors.ink;
   final contentType = switch (kind) {
     SbToastKind.success => ContentType.success,
     SbToastKind.error => ContentType.failure,
@@ -106,6 +113,7 @@ SnackBar _snackBar(BuildContext context, String message, SbToastKind kind) {
       title: title,
       message: message,
       contentType: contentType,
+      color: card,
       titleTextStyle: appFont(
         arabic: arabic,
         display: true,

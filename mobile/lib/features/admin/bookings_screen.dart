@@ -7,6 +7,7 @@ import '../../core/models/salon.dart';
 import '../../core/models/user_profile.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/tunis_time.dart';
 import '../../core/widgets/empty_state.dart';
@@ -25,6 +26,7 @@ import '../employee/employee_shell.dart';
 import '../staff/booking_card.dart';
 import '../staff/staff_actions.dart';
 import '../staff/staff_booking.dart';
+import 'admin_booking_sheet.dart';
 import 'admin_repository.dart';
 
 class AdminBookingsScreen extends ConsumerStatefulWidget {
@@ -60,6 +62,11 @@ class _AdminBookingsScreenState extends ConsumerState<AdminBookingsScreen> {
     final showingToday = isoDate(_from) == today && isoDate(_to) == today;
     return Scaffold(
       appBar: StaffAppBar(title: l10n.navBookings),
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.adminBookForClient,
+        onPressed: () => showAdminBookingSheet(context, ref),
+        child: const Icon(Icons.add_rounded),
+      ),
       body: StaffPage(
         child: Column(
           children: [
@@ -379,7 +386,7 @@ class _DayHeading extends StatelessWidget {
             height: AppSpace.xxl,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.brass,
+              gradient: AppPalette.goldGradient,
               borderRadius: BorderRadius.circular(AppRadius.control),
             ),
             child: Text(

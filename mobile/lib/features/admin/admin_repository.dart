@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http_parser/http_parser.dart';
 
 import '../../core/models/salon.dart';
 import '../../core/models/user_profile.dart';
@@ -283,6 +286,31 @@ class AdminRepository {
         .toList();
   });
 
+  Future<StaffBooking> createBooking({
+    required String locationId,
+    required String employeeId,
+    required List<String> serviceIds,
+    required String date,
+    required String startTime,
+    required String name,
+    required String phone,
+  }) => _send(() async {
+    final response = await _dio.post<dynamic>(
+      '/api/admin/bookings',
+      data: {
+        'locationId': locationId,
+        'employeeId': employeeId,
+        'serviceIds': serviceIds,
+        'date': date,
+        'startTime': startTime,
+        'client': {'name': name, 'phone': phone},
+      },
+    );
+    final booking = unwrapData(response)['booking'];
+    if (booking is! Map) throw const ApiException('INTERNAL');
+    return StaffBooking.fromJson(Map<String, dynamic>.from(booking));
+  });
+
   Future<StaffBooking> updateBooking(
     String id, {
     String? employeeId,
@@ -304,14 +332,25 @@ class AdminRepository {
     return StaffBooking.fromJson(Map<String, dynamic>.from(booking));
   });
 
-  Future<List<ServiceOffer>> services() => _send(() async {
+  Future<AdminCatalog> services() => _send(() async {
     final response = await _dio.get<dynamic>('/api/admin/services');
-    final rows = unwrapData(response)['services'];
-    if (rows is! List) return const [];
-    return rows
-        .whereType<Map>()
-        .map((item) => ServiceOffer.fromJson(Map<String, dynamic>.from(item)))
-        .toList();
+    final data = unwrapData(response);
+    final rows = data['services'];
+    final hidden = data['hiddenCategories'];
+    return AdminCatalog(
+      services: rows is! List
+          ? const []
+          : rows
+                .whereType<Map>()
+                .map(
+                  (item) =>
+                      ServiceOffer.fromJson(Map<String, dynamic>.from(item)),
+                )
+                .toList(),
+      hiddenCategories: hidden is! List
+          ? const {}
+          : hidden.map((item) => '$item').toSet(),
+    );
   });
 
   Future<ServiceOffer> saveService(Map<String, dynamic> body, {String? id}) =>
@@ -324,8 +363,33 @@ class AdminRepository {
         return ServiceOffer.fromJson(Map<String, dynamic>.from(service));
       });
 
+  Future<ServiceOffer> uploadServicePhoto(String id, Uint8List bytes) =>
+      _send(() async {
+        final response = await _dio.post<dynamic>(
+          '/api/admin/services/$id/photo',
+          data: FormData.fromMap({
+            'file': MultipartFile.fromBytes(
+              bytes,
+              filename: 'photo.jpg',
+              contentType: MediaType('image', 'jpeg'),
+            ),
+          }),
+          options: Options(
+            sendTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 30),
+          ),
+        );
+        final service = unwrapData(response)['service'];
+        if (service is! Map) throw const ApiException('INTERNAL');
+        return ServiceOffer.fromJson(Map<String, dynamic>.from(service));
+      });
+
   Future<void> deleteService(String id) => _send(() async {
     await _dio.delete<dynamic>('/api/admin/services/$id');
+  });
+
+  Future<void> deleteCategory(String category) => _send(() async {
+    await _dio.delete<dynamic>('/api/admin/categories/$category');
   });
 
   Future<List<Salon>> locations() => _send(() async {
@@ -394,9 +458,17 @@ final walletProvider =
   );
 });
 
-final adminServicesProvider = FutureProvider.autoDispose<List<ServiceOffer>>((
-  ref,
-) {
+class AdminCatalog {
+  const AdminCatalog({
+    required this.services,
+    required this.hiddenCategories,
+  });
+
+  final List<ServiceOffer> services;
+  final Set<String> hiddenCategories;
+}
+
+final adminServicesProvider = FutureProvider.autoDispose<AdminCatalog>((ref) {
   return ref.watch(adminRepositoryProvider).services();
 });
 
@@ -539,6 +611,7 @@ class SalonClient {
     required this.fullName,
     required this.phone,
     required this.profession,
+    this.avatarUrl,
     this.lastVisit,
     this.createdAt,
   });
@@ -547,16 +620,19 @@ class SalonClient {
   final String fullName;
   final String phone;
   final String profession;
+  final String? avatarUrl;
   final String? lastVisit;
   final DateTime? createdAt;
 
   factory SalonClient.fromJson(Map<String, dynamic> json) {
     final visit = json['lastVisit'];
+    final avatar = json['avatarUrl'];
     return SalonClient(
       id: '${json['id']}',
       fullName: '${json['fullName'] ?? ''}',
       phone: '${json['phone'] ?? ''}',
       profession: '${json['profession'] ?? ''}',
+      avatarUrl: avatar is String && avatar.isNotEmpty ? avatar : null,
       lastVisit: visit is String && visit.isNotEmpty ? visit : null,
       createdAt: DateTime.tryParse('${json['createdAt'] ?? ''}'),
     );

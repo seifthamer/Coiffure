@@ -14,6 +14,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.clay,
     required this.mist,
     required this.text,
+    required this.muted,
   });
 
   final Color ink;
@@ -25,6 +26,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color clay;
   final Color mist;
   final Color text;
+  final Color muted;
 
   static const light = AppColors(
     ink: AppPalette.inkLight,
@@ -35,7 +37,8 @@ class AppColors extends ThemeExtension<AppColors> {
     moss: AppPalette.mossLight,
     clay: AppPalette.clayLight,
     mist: AppPalette.mistLight,
-    text: AppPalette.inkLight,
+    text: AppPalette.white,
+    muted: AppPalette.lightGray,
   );
 
   static const dark = AppColors(
@@ -48,6 +51,7 @@ class AppColors extends ThemeExtension<AppColors> {
     clay: AppPalette.clayDark,
     mist: AppPalette.mistDark,
     text: AppPalette.textOnDark,
+    muted: AppPalette.lightGray,
   );
 
   @override
@@ -61,6 +65,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? clay,
     Color? mist,
     Color? text,
+    Color? muted,
   }) {
     return AppColors(
       ink: ink ?? this.ink,
@@ -72,6 +77,7 @@ class AppColors extends ThemeExtension<AppColors> {
       clay: clay ?? this.clay,
       mist: mist ?? this.mist,
       text: text ?? this.text,
+      muted: muted ?? this.muted,
     );
   }
 
@@ -88,6 +94,7 @@ class AppColors extends ThemeExtension<AppColors> {
       clay: Color.lerp(clay, other.clay, t) ?? clay,
       mist: Color.lerp(mist, other.mist, t) ?? mist,
       text: Color.lerp(text, other.text, t) ?? text,
+      muted: Color.lerp(muted, other.muted, t) ?? muted,
     );
   }
 }

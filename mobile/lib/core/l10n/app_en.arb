@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Salon de coiffure",
+  "appTitle": "Halim Beauty Center",
   "bookAppointment": "Book an appointment",
   "staffArea": "Staff area",
   "bookHint": "A service, a time, then your details.",
@@ -61,7 +61,7 @@
   "errorGeneric": "Something went wrong.",
   "openSettings": "Open settings",
   "changeLanguage": "Change language",
-  "logoLabel": "Salon de coiffure logo",
+  "logoLabel": "Halim Beauty Center logo",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "greetingMorning": "Good morning",
@@ -117,6 +117,14 @@
   "categoryWaxing": "Waxing",
   "categorySpa": "Massage & Spa",
   "categoryBridal": "Bridal",
+  "categoryPermanent": "Permanent Makeup & Piercing",
+  "categoryCoiffure": "Hairdressing",
+  "sectionHairStyling": "Hair Styling",
+  "sectionHairTreatments": "Hair Treatments",
+  "sectionHairCuts": "Haircuts & Coloring",
+  "filterAll": "All",
+  "sectionPiercing": "Piercing",
+  "sectionPermanentMakeup": "Permanent Makeup",
   "noServices": "No service in this category.",
   "noBarbers": "No stylist is available at this salon.",
   "phoneInvalid": "8 digits, with or without +216",
@@ -126,6 +134,20 @@
   "notCancellable": "This booking can no longer be cancelled.",
   "summaryLabel": "Summary",
   "priceAmount": "{amount} TND",
+  "priceFrom": "From {price}",
+  "@priceFrom": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "pricePerPiece": "{price} / piece",
+  "@pricePerPiece": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "priceFromLabel": "Starting price",
+  "pricePerPieceLabel": "Price per piece",
   "@priceAmount": {
     "placeholders": {
       "amount": {
@@ -158,7 +180,7 @@
       }
     }
   },
-  "calendarTitle": "Salon de coiffure",
+  "calendarTitle": "Halim Beauty Center",
   "calendarDetails": "Code {code}",
   "@calendarDetails": {
     "placeholders": {
@@ -205,6 +227,12 @@
   "walkIn": "Walk-in client",
   "walkInHint": "A visit added on the spot, inside your hours.",
   "walkInSave": "Add the visit",
+  "adminBookForClient": "Appointment for a client",
+  "adminBookForClientHint": "Choose the salon, stylist, time, and client.",
+  "adminBookSave": "Create the appointment",
+  "adminBookCreated": "Appointment created",
+  "adminClientSearch": "Search for a client",
+  "noEmployeeHere": "No active stylist at this salon.",
   "save": "Save",
   "dayOffTitle": "Days off",
   "addDayOff": "Add a day",
@@ -252,10 +280,14 @@
   "changeBarber": "Stylist",
   "reschedule": "New time",
   "addService": "Add a service",
+  "serviceTakePhoto": "Take a photo",
   "editService": "Edit service",
   "nameFr": "Name in French",
   "nameEn": "Name in English",
   "nameAr": "Name in Arabic",
+  "descriptionFr": "Description in French",
+  "descriptionEn": "Description in English",
+  "descriptionAr": "Description in Arabic",
   "activeLabel": "Active",
   "editSalon": "Edit salon",
   "openingHours": "Hours",
@@ -286,6 +318,12 @@
   "closedToday": "Closed today",
   "weekSchedule": "The week",
   "confirmDelete": "Delete this item?",
+  "deleteCategory": "Remove {name} and all of its services?",
+  "@deleteCategory": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "confirmStatus": "Confirm this change?",
   "saved": "Saved",
   "errorInUse": "This service is already in use.",
@@ -446,6 +484,7 @@
   "mapLinkInvalid": "Use a Google Maps or Apple Maps link.",
   "facebookLabel": "Facebook (optional)",
   "instagramLabel": "Instagram (optional)",
+  "tiktokLabel": "TikTok (optional)",
   "freeSlot": "Free",
   "reservedSlot": "Reserved",
   "openScheduleHint": "Choose a free time. Reserved times cannot be selected.",
@@ -487,6 +526,7 @@
   "messageWhatsapp": "WhatsApp",
   "followFacebook": "Facebook",
   "followInstagram": "Instagram",
+  "followTiktok": "TikTok",
   "mapGoogle": "Google Maps",
   "mapApple": "Apple Maps",
   "mapLinkWaiting": "The place appears on the map.",
@@ -548,19 +588,30 @@
   "chatAttach": "Attach a document",
   "chatRecord": "Record a voice message",
   "chatRecording": "Recording…",
+  "chatRecordingTimed": "Recording {time}",
+  "@chatRecordingTimed": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
   "chatCancelRecording": "Cancel recording",
   "chatSendVoice": "Send voice message",
   "chatVoiceMessage": "Voice message",
   "chatPlay": "Play",
   "chatPause": "Pause",
-  "chatMicDenied": "Allow microphone access to send a voice message.",
+  "chatPhoto": "Photo",
+  "chatVoice": "Voice message",
+  "chatCameraDenied": "Allow the camera to send a photo.",
+  "chatMicDenied": "Allow the microphone to send a voice message.",
   "chatRecordFailed": "Voice recording isn't available on this device.",
   "chatOpenFileFailed": "This file can't be opened on this device.",
   "chatDownload": "Download",
   "chatUploading": "Sending…",
+  "chatMediaFailed": "The message could not be sent.",
   "errorFileTooLarge": "The file is larger than 10 MB.",
   "errorFileType": "This file type isn't accepted.",
   "navMessages": "Messages",
+  "adminMessagesEmpty": "No messages between clients and staff yet.",
   "conversationsEmptyTitle": "No conversations",
   "conversationsEmptyStaff": "Messages from your clients will appear here.",
   "conversationsEmptyClient": "Message your stylist from your booking and the chat will appear here.",

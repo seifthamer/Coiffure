@@ -6,6 +6,7 @@ const { requireRole } = require('../middleware/requireRole');
 const { chatLimiter } = require('../middleware/rateLimit');
 const { validate } = require('../middleware/validate');
 const { asyncHandler } = require('../utils/asyncHandler');
+const { mediaUpload } = require('../middleware/chatUpload');
 const schemas = require('../validators/chat');
 const { MAX_FILE_BYTES } = require('../services/chatFiles');
 const { AppError } = require('../utils/errors');
@@ -49,6 +50,8 @@ router.post(
   asyncHandler(chat.sendAttachment),
 );
 router.get('/files/:fileId', validate(schemas.fileParams), asyncHandler(chat.download));
+router.post('/bookings/:id/messages/media', mediaUpload, asyncHandler(chat.sendMedia));
+router.get('/bookings/:id/messages/:messageId/file', asyncHandler(chat.media));
 router.post('/bookings/:id/read', validate(schemas.bookingParams), asyncHandler(chat.read));
 
 module.exports = router;

@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "Salon de coiffure",
+  "appTitle": "Halim Beauty Center",
   "bookAppointment": "Réserver un rendez-vous",
   "staffArea": "Espace équipe",
   "bookHint": "Un service, une styliste, un horaire.",
@@ -61,7 +61,7 @@
   "errorGeneric": "Une erreur est survenue.",
   "openSettings": "Ouvrir les réglages",
   "changeLanguage": "Changer de langue",
-  "logoLabel": "Logo Salon de coiffure",
+  "logoLabel": "Logo Halim Beauty Center",
   "showPassword": "Afficher le mot de passe",
   "hidePassword": "Masquer le mot de passe",
   "greetingMorning": "Bonjour",
@@ -106,7 +106,7 @@
   "stepBarber": "Styliste",
   "stepWhen": "Date et heure",
   "stepConfirm": "Confirmation",
-  "categoryHaircuts": "Coiffure",
+  "categoryHaircuts": "Coupes",
   "categoryStyling": "Brushing",
   "categoryColor": "Coloration",
   "categoryTreatments": "Soins capillaires",
@@ -117,6 +117,14 @@
   "categoryWaxing": "Épilation",
   "categorySpa": "Massage et spa",
   "categoryBridal": "Mariage",
+  "categoryPermanent": "Maquillage permanent et piercing",
+  "categoryCoiffure": "Coiffure",
+  "sectionHairStyling": "Coiffage",
+  "sectionHairTreatments": "Soins capillaires",
+  "sectionHairCuts": "Coupe et coloration",
+  "filterAll": "Tous",
+  "sectionPiercing": "Piercing",
+  "sectionPermanentMakeup": "Maquillage permanent",
   "noServices": "Aucune prestation dans cette catégorie.",
   "noBarbers": "Aucune styliste disponible dans ce salon.",
   "phoneInvalid": "8 chiffres, avec ou sans +216",
@@ -126,6 +134,20 @@
   "notCancellable": "Cette réservation ne peut plus être annulée.",
   "summaryLabel": "Récapitulatif",
   "priceAmount": "{amount} TND",
+  "priceFrom": "Dès {price}",
+  "@priceFrom": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "pricePerPiece": "{price} / pièce",
+  "@pricePerPiece": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "priceFromLabel": "Prix à partir de",
+  "pricePerPieceLabel": "Prix par pièce",
   "@priceAmount": {
     "placeholders": {
       "amount": {
@@ -158,7 +180,7 @@
       }
     }
   },
-  "calendarTitle": "Salon de coiffure",
+  "calendarTitle": "Halim Beauty Center",
   "calendarDetails": "Code {code}",
   "@calendarDetails": {
     "placeholders": {
@@ -205,6 +227,12 @@
   "walkIn": "Client sans rendez-vous",
   "walkInHint": "Une visite ajoutée sur place, dans vos horaires.",
   "walkInSave": "Ajouter la visite",
+  "adminBookForClient": "Rendez-vous pour une cliente",
+  "adminBookForClientHint": "Choisissez le salon, la styliste, l'heure et la cliente.",
+  "adminBookSave": "Créer le rendez-vous",
+  "adminBookCreated": "Rendez-vous créé",
+  "adminClientSearch": "Chercher une cliente",
+  "noEmployeeHere": "Aucune styliste active dans ce salon.",
   "save": "Enregistrer",
   "dayOffTitle": "Jours de congé",
   "addDayOff": "Ajouter un jour",
@@ -259,10 +287,14 @@
   "changeBarber": "Styliste",
   "reschedule": "Nouvel horaire",
   "addService": "Ajouter une prestation",
+  "serviceTakePhoto": "Prendre une photo",
   "editService": "Modifier la prestation",
   "nameFr": "Nom en français",
   "nameEn": "Nom en anglais",
   "nameAr": "Nom en arabe",
+  "descriptionFr": "Description en français",
+  "descriptionEn": "Description en anglais",
+  "descriptionAr": "Description en arabe",
   "priceLabel": "Prix",
   "durationLabel": "Durée",
   "activeLabel": "Active",
@@ -295,6 +327,12 @@
   "closedToday": "Fermé aujourd'hui",
   "weekSchedule": "La semaine",
   "confirmDelete": "Supprimer cet élément ?",
+  "deleteCategory": "Supprimer {name} et toutes ses prestations ?",
+  "@deleteCategory": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "confirmStatus": "Confirmer ce changement ?",
   "saved": "Enregistré",
   "errorInUse": "Cette prestation est déjà utilisée.",
@@ -460,6 +498,7 @@
   "mapLinkInvalid": "Utilisez un lien Google Maps ou Apple Plans.",
   "facebookLabel": "Facebook (facultatif)",
   "instagramLabel": "Instagram (facultatif)",
+  "tiktokLabel": "TikTok (facultatif)",
   "freeSlot": "Libre",
   "reservedSlot": "Réservé",
   "openScheduleHint": "Choisissez une heure libre. Les heures réservées ne se sélectionnent pas.",
@@ -501,6 +540,7 @@
   "messageWhatsapp": "WhatsApp",
   "followFacebook": "Facebook",
   "followInstagram": "Instagram",
+  "followTiktok": "TikTok",
   "mapGoogle": "Google Maps",
   "mapApple": "Plans Apple",
   "mapLinkWaiting": "Le lieu s'affiche sur la carte.",
@@ -576,19 +616,30 @@
   "chatAttach": "Joindre un document",
   "chatRecord": "Enregistrer un vocal",
   "chatRecording": "Enregistrement…",
+  "chatRecordingTimed": "Enregistrement {time}",
+  "@chatRecordingTimed": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
   "chatCancelRecording": "Annuler l'enregistrement",
   "chatSendVoice": "Envoyer le vocal",
   "chatVoiceMessage": "Message vocal",
   "chatPlay": "Écouter",
   "chatPause": "Pause",
-  "chatMicDenied": "Autorisez l'accès au micro pour envoyer un vocal.",
+  "chatPhoto": "Photo",
+  "chatVoice": "Message vocal",
+  "chatCameraDenied": "Autorisez l'appareil photo pour envoyer une photo.",
+  "chatMicDenied": "Autorisez le micro pour envoyer un message vocal.",
   "chatRecordFailed": "Impossible d'enregistrer un vocal sur cet appareil.",
   "chatOpenFileFailed": "Impossible d'ouvrir ce fichier sur cet appareil.",
   "chatDownload": "Télécharger",
   "chatUploading": "Envoi…",
+  "chatMediaFailed": "Le message n'a pas pu être envoyé.",
   "errorFileTooLarge": "Le fichier dépasse 10 Mo.",
   "errorFileType": "Ce type de fichier n'est pas accepté.",
   "navMessages": "Messages",
+  "adminMessagesEmpty": "Aucun message entre les clientes et les employées.",
   "conversationsEmptyTitle": "Aucune discussion",
   "conversationsEmptyStaff": "Les messages de vos clientes apparaîtront ici.",
   "conversationsEmptyClient": "Écrivez à votre coiffeuse depuis votre réservation : la discussion apparaîtra ici.",

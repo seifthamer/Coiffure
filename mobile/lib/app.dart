@@ -25,7 +25,7 @@ class SuperBarberApp extends ConsumerWidget {
     final arabic = locale.languageCode == 'ar';
     final light = buildAppTheme(
       colors: AppColors.light,
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       arabic: arabic,
     );
     final dark = buildAppTheme(

@@ -32,6 +32,7 @@ class Salon {
     this.mapLink = '',
     this.facebook = '',
     this.instagram = '',
+    this.tiktok = '',
     required this.openingHours,
     required this.isActive,
   });
@@ -45,6 +46,7 @@ class Salon {
   final String mapLink;
   final String facebook;
   final String instagram;
+  final String tiktok;
   final List<OpeningHour> openingHours;
   final bool isActive;
 
@@ -60,6 +62,7 @@ class Salon {
       mapLink: '${json['mapLink'] ?? ''}',
       facebook: '${json['facebook'] ?? ''}',
       instagram: '${json['instagram'] ?? ''}',
+      tiktok: '${json['tiktok'] ?? ''}',
       isActive: json['isActive'] != false,
       openingHours: hours is List
           ? hours

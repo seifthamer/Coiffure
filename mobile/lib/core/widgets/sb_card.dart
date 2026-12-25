@@ -41,7 +41,7 @@ class _SbCardState extends State<SbCard> {
         ? const RazorCutShape()
         : RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.card),
-            side: BorderSide(color: colors.mist),
+            side: BorderSide(color: colors.brass.withValues(alpha: 0.28)),
           );
     final shadows = AppShadow.card(colors, dark: dark);
     return Semantics(

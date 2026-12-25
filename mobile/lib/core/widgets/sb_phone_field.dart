@@ -78,7 +78,7 @@ class _SbPhoneFieldState extends State<SbPhoneField> {
     final text = Theme.of(
       context,
     ).textTheme.bodyLarge?.copyWith(color: widget.glass ? colors.text : null);
-    final muted = colors.text.withValues(alpha: 0.55);
+    final muted = colors.muted;
     return PhoneInput(
       key: _fieldKey,
       controller: widget.controller,

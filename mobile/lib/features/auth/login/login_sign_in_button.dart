@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/motion/haptics.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 import 'login_style.dart';
 
@@ -60,7 +61,6 @@ class _LoginSignInButtonState extends State<LoginSignInButton>
     final reduce = MediaQuery.disableAnimationsOf(context);
     final tappable = widget.onPressed != null && !widget.loading;
     final lit = tappable || widget.loading;
-    final end = colors.gold;
     final radius = BorderRadius.circular(AppRadius.control);
     return Semantics(
       button: true,
@@ -111,16 +111,8 @@ class _LoginSignInButtonState extends State<LoginSignInButton>
                 child: Ink(
                   decoration: BoxDecoration(
                     borderRadius: radius,
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: lit
-                          ? [colors.brass, end]
-                          : [
-                              colors.brass.withValues(alpha: 0.35),
-                              end.withValues(alpha: 0.35),
-                            ],
-                    ),
+                    gradient: lit ? AppPalette.goldGradient : null,
+                    color: lit ? null : colors.brass.withValues(alpha: 0.35),
                   ),
                   child: SizedBox(
                     width: double.infinity,

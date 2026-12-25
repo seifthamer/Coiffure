@@ -40,18 +40,31 @@ class SalonContactCard extends StatelessWidget {
           value: salon.address,
         ),
     ];
+    final colors = context.colors;
     final social = <Widget>[
       if (salon.facebook.trim().isNotEmpty)
-        _SocialChip(
-          icon: Icons.facebook,
+        _SocialButton(
+          mark: Icon(Icons.facebook, size: 30, color: colors.brass),
           label: l10n.followFacebook,
           onTap: () => _open(_social('facebook.com', salon.facebook)),
         ),
       if (salon.instagram.trim().isNotEmpty)
-        _SocialChip(
-          icon: Icons.camera_alt_rounded,
+        _SocialButton(
+          mark: CustomPaint(
+            size: const Size(26, 26),
+            painter: _InstagramPainter(colors.brass),
+          ),
           label: l10n.followInstagram,
           onTap: () => _open(_social('instagram.com', salon.instagram)),
+        ),
+      if (salon.tiktok.trim().isNotEmpty)
+        _SocialButton(
+          mark: CustomPaint(
+            size: const Size(24, 24),
+            painter: _TikTokPainter(colors.brass),
+          ),
+          label: l10n.followTiktok,
+          onTap: () => _open(_tiktok(salon.tiktok)),
         ),
     ];
     return Column(
@@ -70,8 +83,19 @@ class SalonContactCard extends StatelessWidget {
           title: salon.name,
         ),
         if (social.isNotEmpty) ...[
-          const SizedBox(height: AppSpace.sm),
-          Wrap(spacing: AppSpace.xs, runSpacing: AppSpace.xs, children: social),
+          const SizedBox(height: AppSpace.md),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < social.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpace.md),
+                  social[i],
+                ],
+              ],
+            ),
+          ),
         ],
       ],
     );
@@ -152,37 +176,57 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
-class _SocialChip extends StatelessWidget {
-  const _SocialChip({
-    required this.icon,
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({
+    required this.mark,
     required this.label,
     required this.onTap,
   });
 
-  final IconData icon;
+  final Widget mark;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Material(
-      color: colors.brass.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(AppRadius.chip),
-      clipBehavior: Clip.antiAlias,
+    return Semantics(
+      button: true,
+      label: label,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpace.sm,
-            vertical: AppSpace.xs,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: SizedBox(
+          width: 88,
+          child: Column(
             children: [
-              Icon(icon, size: AppType.body, color: colors.brass),
-              const SizedBox(width: AppSpace.xs),
-              Text(label, style: Theme.of(context).textTheme.labelLarge),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.surface,
+                  border: Border.all(color: colors.brass, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colors.brass.withValues(alpha: 0.28),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Center(child: mark),
+                ),
+              ),
+              const SizedBox(height: AppSpace.xs),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
             ],
           ),
         ),
@@ -194,6 +238,14 @@ class _SocialChip extends StatelessWidget {
 Uri _whatsapp(String phone) {
   final digits = phone.replaceAll(RegExp(r'\D'), '');
   return Uri.parse('https://wa.me/$digits');
+}
+
+Uri _tiktok(String value) {
+  final text = value.trim();
+  final parsed = Uri.tryParse(text);
+  if (parsed != null && parsed.hasScheme) return parsed;
+  final handle = text.replaceFirst(RegExp(r'^@'), '');
+  return Uri.https('www.tiktok.com', '/@$handle');
 }
 
 Uri _social(String host, String value) {
@@ -208,4 +260,79 @@ Future<void> _open(Uri uri) async {
   try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {}
+}
+
+class _InstagramPainter extends CustomPainter {
+  const _InstagramPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final fill = Paint()..color = color;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bounds.deflate(1.2), const Radius.circular(7)),
+      stroke,
+    );
+    canvas.drawCircle(size.center(Offset.zero), size.width * 0.22, stroke);
+    canvas.drawCircle(
+      Offset(size.width * 0.73, size.height * 0.27),
+      1.6,
+      fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _InstagramPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _TikTokPainter extends CustomPainter {
+  const _TikTokPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    void note(Offset shift, Color color) {
+      canvas.save();
+      canvas.translate(shift.dx, shift.dy);
+      final w = size.width;
+      final h = size.height;
+      final path = Path()
+        ..addOval(
+          Rect.fromCenter(
+            center: Offset(w * 0.36, h * 0.74),
+            width: w * 0.36,
+            height: h * 0.26,
+          ),
+        )
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.48, h * 0.14, w * 0.12, h * 0.62),
+            const Radius.circular(1),
+          ),
+        )
+        ..moveTo(w * 0.60, h * 0.16)
+        ..cubicTo(w * 0.96, h * 0.14, w * 0.94, h * 0.48, w * 0.66, h * 0.40)
+        ..lineTo(w * 0.66, h * 0.28)
+        ..cubicTo(w * 0.84, h * 0.32, w * 0.84, h * 0.20, w * 0.60, h * 0.22)
+        ..close();
+      canvas.drawPath(path, Paint()..color = color);
+      canvas.restore();
+    }
+
+    note(const Offset(-0.8, 0.8), color.withValues(alpha: 0.45));
+    note(const Offset(0.8, -0.4), color.withValues(alpha: 0.7));
+    note(Offset.zero, color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TikTokPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

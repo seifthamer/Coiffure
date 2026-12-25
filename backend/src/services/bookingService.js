@@ -169,6 +169,26 @@ async function createPublicBooking(input, user) {
   return presentBooking(booking);
 }
 
+async function createAssignedBooking(input) {
+  const employee = await User.findOne({
+    _id: input.employeeId,
+    role: 'employee',
+    status: 'active',
+    locationIds: input.locationId,
+  }).select('_id');
+  if (!employee) {
+    throw new AppError(400, 'INVALID_LOCATION', 'Barber is not active at this salon');
+  }
+  const booking = await reserve(await buildBookingDoc({
+    ...input,
+    employeeId: String(employee._id),
+    source: 'app',
+    clientUserId: input.clientUserId || null,
+    client: clientSnapshot(input.client),
+  }));
+  return presentBooking(booking);
+}
+
 async function createWalkInBooking(input) {
   const booking = await reserve(await buildBookingDoc({
     ...input,
@@ -221,6 +241,7 @@ async function rescheduleBooking(booking, patch) {
     employeeId,
     date,
     serviceIds: booking.serviceIds.map(String),
+    durationMin: booking.totalDurationMin,
     excludeBookingId: booking._id,
     ignoreLead: true,
   });
@@ -345,6 +366,7 @@ async function presentBooking(booking) {
 
 module.exports = {
   createPublicBooking,
+  createAssignedBooking,
   createWalkInBooking,
   lookupPublicBooking,
   cancelPublicBooking,

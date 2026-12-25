@@ -9,6 +9,8 @@ const {
   createPublicBooking,
   lookupPublicBooking,
 } = require('../services/bookingService');
+const { photoFile } = require('../middleware/servicePhoto');
+const { avatarFile } = require('../middleware/avatarUpload');
 
 function toPublicLocation(location) {
   return {
@@ -21,6 +23,7 @@ function toPublicLocation(location) {
     mapLink: location.mapLink || '',
     facebook: location.facebook || '',
     instagram: location.instagram || '',
+    tiktok: location.tiktok || '',
     openingHours: (location.openingHours || []).map((hour) => ({
       day: hour.day,
       open: hour.open,
@@ -46,8 +49,18 @@ async function listServices(req, res) {
         ar: service.name.ar,
         en: service.name.en,
       },
+      description: {
+        fr: service.description?.fr || '',
+        ar: service.description?.ar || '',
+        en: service.description?.en || '',
+      },
       category: service.category,
+      section: service.section || '',
+      sortOrder: service.sortOrder || 0,
       price: service.price,
+      priceFrom: Boolean(service.priceFrom),
+      unit: service.unit || '',
+      image: service.image || '',
       durationMin: service.durationMin,
       isActive: service.isActive,
     })),
@@ -90,6 +103,22 @@ async function lookupBooking(req, res) {
   res.json(ok({ booking }));
 }
 
+function avatar(req, res) {
+  const file = avatarFile(req.validated.params.name);
+  if (!file) throw new AppError(404, 'NOT_FOUND', 'Photo not found');
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.type('image/jpeg');
+  res.sendFile(file);
+}
+
+function servicePhoto(req, res) {
+  const file = photoFile(req.validated.params.name);
+  if (!file) throw new AppError(404, 'NOT_FOUND', 'Photo not found');
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.type('image/jpeg');
+  res.sendFile(file);
+}
+
 async function cancelBooking(req, res) {
   const booking = await cancelPublicBooking(req.validated.params.code, req.validated.body.phone);
   res.json(ok({ booking }));
@@ -102,5 +131,7 @@ module.exports = {
   listSlots,
   createBooking,
   lookupBooking,
+  servicePhoto,
+  avatar,
   cancelBooking,
 };

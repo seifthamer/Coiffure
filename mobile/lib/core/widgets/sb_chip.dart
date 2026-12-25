@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_tokens.dart';
 
 class SbChip extends StatelessWidget {
@@ -26,28 +27,35 @@ class SbChip extends StatelessWidget {
       selected: selected,
       label: label,
       child: Material(
-        color: selected ? colors.brass : colors.surface,
+        color: colors.surface.withValues(alpha: 0),
         shape: shape,
-        child: InkWell(
-          customBorder: shape,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppLayout.minTarget,
-              minWidth: AppLayout.minTarget,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.sm,
-                vertical: AppSpace.xs,
+        child: Ink(
+          decoration: ShapeDecoration(
+            shape: shape,
+            gradient: selected ? AppPalette.goldGradient : null,
+            color: selected ? null : colors.surface,
+          ),
+          child: InkWell(
+            customBorder: shape,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppLayout.minTarget,
+                minWidth: AppLayout.minTarget,
               ),
-              child: Center(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: selected ? colors.ink : colors.text,
-                    fontWeight: FontWeight.w600,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.sm,
+                  vertical: AppSpace.xs,
+                ),
+                child: Center(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: selected ? colors.ink : colors.text,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

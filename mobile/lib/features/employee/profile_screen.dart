@@ -15,6 +15,7 @@ import '../../core/widgets/sb_text_field.dart';
 import '../../core/widgets/sb_toast.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_repository.dart';
+import '../auth/profile_photo.dart';
 import '../staff/staff_actions.dart';
 import 'employee_repository.dart';
 import 'employee_shell.dart';
@@ -63,6 +64,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             physics: sbRefreshPhysics,
             padding: const EdgeInsetsDirectional.all(AppSpace.sm),
             children: [
+              Center(
+                child: ProfilePhotoButton(
+                  name: user?.fullName ?? '',
+                  avatarUrl: user?.avatarUrl,
+                  onTap: () => takeProfilePhoto(context, ref),
+                ),
+              ),
+              const SizedBox(height: AppSpace.md),
               SbTextField(controller: _name, label: l10n.fullNameLabel),
               const SizedBox(height: AppSpace.sm),
               SbPhoneField(controller: _phone, label: l10n.phoneLabel),

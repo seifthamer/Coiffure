@@ -11,33 +11,49 @@ ThemeData buildAppTheme({
   required Brightness brightness,
   required bool arabic,
 }) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: colors.brass,
-    brightness: brightness,
-  ).copyWith(
-    primary: colors.brass,
-    onPrimary: colors.ink,
-    primaryContainer: Color.alphaBlend(
-      colors.brass.withValues(alpha: 0.16),
-      colors.surface,
-    ),
-    onPrimaryContainer: colors.text,
-    secondary: colors.gold,
-    onSecondary: colors.ink,
-    secondaryContainer: Color.alphaBlend(
-      colors.gold.withValues(alpha: 0.2),
-      colors.surface,
-    ),
-    onSecondaryContainer: colors.text,
-    tertiary: colors.mist,
-    onTertiary: colors.ink,
-    surface: colors.surface,
-    onSurface: colors.text,
-    error: colors.clay,
-    onError: AppColors.light.bone,
-    outline: colors.mist,
-    surfaceTint: const Color(0x00000000),
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: colors.brass,
+        brightness: brightness,
+      ).copyWith(
+        primary: colors.brass,
+        onPrimary: colors.ink,
+        primaryContainer: Color.alphaBlend(
+          colors.brass.withValues(alpha: 0.16),
+          colors.surface,
+        ),
+        onPrimaryContainer: colors.text,
+        secondary: colors.gold,
+        onSecondary: colors.ink,
+        secondaryContainer: Color.alphaBlend(
+          colors.gold.withValues(alpha: 0.2),
+          colors.surface,
+        ),
+        onSecondaryContainer: colors.text,
+        tertiary: colors.mist,
+        onTertiary: colors.text,
+        surface: colors.surface,
+        onSurface: colors.text,
+        error: colors.clay,
+        onError: colors.ink,
+        errorContainer: Color.alphaBlend(
+          colors.clay.withValues(alpha: 0.18),
+          colors.surface,
+        ),
+        onErrorContainer: colors.text,
+        inversePrimary: colors.gold,
+        inverseSurface: colors.text,
+        onInverseSurface: colors.ink,
+        surfaceContainerLowest: colors.bone,
+        surfaceContainerLow: colors.surface,
+        surfaceContainer: colors.surface,
+        surfaceContainerHigh: colors.surface,
+        surfaceContainerHighest: colors.mist,
+        outline: colors.mist,
+        outlineVariant: colors.mist,
+        scrim: colors.bone,
+        surfaceTint: const Color(0x00000000),
+      );
 
   TextStyle style({
     required double size,
@@ -92,7 +108,10 @@ ThemeData buildAppTheme({
       ),
       bodyLarge: style(size: AppType.body),
       bodyMedium: style(size: AppType.bodySm),
-      bodySmall: style(size: AppType.caption, height: 1.4),
+      bodySmall: style(
+        size: AppType.caption,
+        height: 1.4,
+      ).copyWith(color: colors.muted),
       labelLarge: style(
         size: AppType.body,
         weight: FontWeight.w600,
@@ -121,7 +140,7 @@ ThemeData buildAppTheme({
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
-        side: BorderSide(color: colors.mist),
+        side: BorderSide(color: colors.brass.withValues(alpha: 0.28)),
       ),
     ),
     dialogTheme: DialogThemeData(
@@ -129,6 +148,7 @@ ThemeData buildAppTheme({
       surfaceTintColor: const Color(0x00000000),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sheet),
+        side: BorderSide(color: colors.brass.withValues(alpha: 0.28)),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -161,6 +181,8 @@ ThemeData buildAppTheme({
       focusedErrorBorder: fieldBorder.copyWith(
         borderSide: BorderSide(color: colors.clay, width: 1.5),
       ),
+      hintStyle: TextStyle(color: colors.muted),
+      labelStyle: TextStyle(color: colors.muted),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith((states) {
@@ -182,7 +204,7 @@ ThemeData buildAppTheme({
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return const Color(0xFFFFFBF8);
+          return colors.text;
         }
         return colors.mist;
       }),
@@ -211,6 +233,10 @@ ThemeData buildAppTheme({
         borderRadius: BorderRadius.circular(AppRadius.sheet),
       ),
     ),
+    badgeTheme: BadgeThemeData(
+      backgroundColor: colors.gold,
+      textColor: colors.ink,
+    ),
     dividerTheme: DividerThemeData(color: colors.mist, thickness: 1),
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -218,6 +244,14 @@ ThemeData buildAppTheme({
       elevation: 0,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.brass),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.brass,
+      foregroundColor: colors.ink,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 1,
+    ),
+    hintColor: colors.muted,
     dividerColor: colors.mist,
     pageTransitionsTheme: PageTransitionsTheme(
       builders: {

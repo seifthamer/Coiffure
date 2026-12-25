@@ -7,6 +7,8 @@ const {
   listServices,
   listSlots,
   lookupBooking,
+  servicePhoto,
+  avatar,
 } = require('../controllers/publicController');
 const { requireAuth } = require('../middleware/auth');
 const { requireRole } = require('../middleware/requireRole');
@@ -18,6 +20,8 @@ const {
   createBookingBody,
   locationParams,
   lookupQuery,
+  servicePhotoParams,
+  avatarParams,
   slotsQuery,
 } = require('../validators/publicBooking');
 
@@ -25,7 +29,13 @@ const router = express.Router();
 
 router.get('/locations', asyncHandler(listLocations));
 router.get('/locations/:id/employees', validate(locationParams), asyncHandler(listEmployees));
+router.get('/avatars/:name', validate(avatarParams), asyncHandler(avatar));
 router.get('/services', asyncHandler(listServices));
+router.get(
+  '/services/photos/:name',
+  validate(servicePhotoParams),
+  asyncHandler(servicePhoto),
+);
 router.get('/slots', validate(slotsQuery), asyncHandler(listSlots));
 router.post(
   '/bookings',

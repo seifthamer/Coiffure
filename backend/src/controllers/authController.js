@@ -11,6 +11,7 @@ const { isMapLink } = require('../utils/maps');
 const { phoneSchema } = require('../utils/phone');
 const { stripControls } = require('../utils/text');
 const social = require('../services/socialAuth');
+const { commitAvatar, removeStoredAvatar } = require('../middleware/avatarUpload');
 const {
   accessExpiresIn,
   hashToken,
@@ -103,6 +104,21 @@ function toPublicUser(user) {
     avatarUrl: user.avatarUrl || null,
     createdAt: user.createdAt,
   };
+}
+
+async function uploadAvatar(req, res) {
+  if (!req.file) throw new AppError(400, 'VALIDATION_ERROR', 'Photo required');
+  const image = commitAvatar(req.file);
+  try {
+    const previous = req.user.avatarUrl;
+    req.user.avatarUrl = image;
+    await req.user.save();
+    if (previous && previous !== image) removeStoredAvatar(previous);
+    res.json(ok({ user: toPublicUser(req.user) }));
+  } catch (error) {
+    removeStoredAvatar(image);
+    throw error;
+  }
 }
 
 function assertCanSignIn(user) {
@@ -223,6 +239,10 @@ async function login(req, res) {
   res.json(ok({ user: toPublicUser(user), ...tokens }));
 }
 
+function googleConfig(req, res) {
+  res.json(ok({ clientId: env.googleClientId || '' }));
+}
+
 async function google(req, res) {
   const user = await social.verifyGoogle(req.validated.body.idToken);
   assertCanSignIn(user);
@@ -317,9 +337,11 @@ module.exports = {
   register,
   registerClient,
   login,
+  googleConfig,
   google,
   apple,
   refresh,
   logout,
   me,
+  uploadAvatar,
 };

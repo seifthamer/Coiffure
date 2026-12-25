@@ -1,28 +1,46 @@
 import 'package:flutter/material.dart';
 
 class AppPalette {
-  static const inkLight = Color(0xFF2A1822);
-  static const boneLight = Color(0xFFFFF1F5);
-  static const surfaceLight = Color(0xFFFFFBFC);
-  static const brassLight = Color(0xFFD6336C);
-  static const goldLight = Color(0xFFE0B07A);
-  static const mossLight = Color(0xFF6E8B74);
-  static const clayLight = Color(0xFFB23A55);
-  static const mistLight = Color(0xFFF3D4DE);
+  static const deepBlack = Color(0xFF0B0B0B);
+  static const charcoal = Color(0xFF171717);
+  static const luxuryGold = Color(0xFFD69E10);
+  static const champagneGold = Color(0xFFF3C41F);
+  static const bronzeGold = Color(0xFFBE7C36);
+  static const paleGold = Color(0xFFE8C252);
+  static const white = Color(0xFFFFFFFF);
+  static const lightGray = Color(0xFFB3B3B3);
+  static const borderGray = Color(0xFF333333);
 
-  static const inkDark = Color(0xFF140C10);
-  static const boneDark = Color(0xFF1C1016);
-  static const surfaceDark = Color(0xFF2A1822);
-  static const brassDark = Color(0xFFF2A3BE);
-  static const goldDark = Color(0xFFF0D0A8);
-  static const mossDark = Color(0xFFA3C2A8);
-  static const clayDark = Color(0xFFF0A8B8);
-  static const mistDark = Color(0xFF4A303C);
+  /// Left-to-right gold, matching the salon palette.
+  static const goldGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [luxuryGold, champagneGold, bronzeGold, paleGold],
+    stops: [0, 0.30, 0.62, 1],
+  );
 
-  static const textOnDark = boneLight;
+  /// Text and icons that sit on a gold fill.
+  static const inkLight = deepBlack;
+  static const boneLight = deepBlack;
+  static const surfaceLight = charcoal;
+  static const brassLight = luxuryGold;
+  static const goldLight = champagneGold;
+  static const mossLight = luxuryGold;
+  static const clayLight = champagneGold;
+  static const mistLight = borderGray;
+
+  static const inkDark = deepBlack;
+  static const boneDark = deepBlack;
+  static const surfaceDark = charcoal;
+  static const brassDark = luxuryGold;
+  static const goldDark = champagneGold;
+  static const mossDark = luxuryGold;
+  static const clayDark = champagneGold;
+  static const mistDark = borderGray;
+
+  static const textOnDark = white;
 
   static Color photoScrim({double alpha = 0.84}) {
-    final tone = Color.lerp(inkLight, brassLight, 0.34) ?? inkLight;
-    return tone.withValues(alpha: alpha);
+    return deepBlack.withValues(alpha: alpha);
   }
 }

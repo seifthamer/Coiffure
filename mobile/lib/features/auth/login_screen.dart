@@ -13,6 +13,7 @@ import '../../core/widgets/sb_direction_icon.dart';
 import '../../core/widgets/sb_toast.dart';
 import '../settings/preferences.dart';
 import 'auth_controller.dart';
+import 'social_sign_in.dart';
 import 'login/login_cosmic_background.dart';
 import 'login/login_glass_card.dart';
 import 'login/login_neon_field.dart';
@@ -66,6 +67,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     _password.dispose();
     _entrance.dispose();
     super.dispose();
+  }
+
+  Future<void> _openClientHome() async {
+    await ref.read(lastRoleProvider.notifier).remember('client');
+    if (!mounted) return;
+    context.go('/client');
   }
 
   Future<void> _submit() async {
@@ -461,6 +468,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               loading: _loading && !_succeeded,
               onPressed: busy ? null : _submit,
             ),
+            if (door != 'admin' && door != 'employee')
+              SocialSignIn(footer: true, onSuccess: _openClientHome),
             const SizedBox(height: AppSpace.xs),
             Center(
               child: TextButton(

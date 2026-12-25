@@ -186,10 +186,7 @@ class _ActionButton extends StatelessWidget {
       _ActionTone.moss => colors.moss,
       _ActionTone.clay => colors.clay,
     };
-    final onFill = this.tone == _ActionTone.moss &&
-            Theme.of(context).brightness == Brightness.light
-        ? colors.bone
-        : colors.ink;
+    final onFill = colors.ink;
     final foreground = filled ? onFill : tone;
     final radius = BorderRadius.circular(AppRadius.control);
     return Semantics(

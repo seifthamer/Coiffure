@@ -1,3 +1,5 @@
+import '../../core/l10n/generated/app_localizations.dart';
+
 class LocalizedName {
   const LocalizedName({required this.fr, required this.ar, required this.en});
 
@@ -30,13 +32,25 @@ class ServiceOffer {
     required this.category,
     required this.price,
     required this.durationMin,
+    this.description = const LocalizedName(fr: '', ar: '', en: ''),
+    this.section = '',
+    this.sortOrder = 0,
+    this.priceFrom = false,
+    this.unit = '',
+    this.image = '',
     this.isActive = true,
   });
 
   final String id;
   final LocalizedName name;
+  final LocalizedName description;
   final String category;
+  final String section;
+  final int sortOrder;
   final num price;
+  final bool priceFrom;
+  final String unit;
+  final String image;
   final int durationMin;
   final bool isActive;
 
@@ -44,8 +58,14 @@ class ServiceOffer {
     return ServiceOffer(
       id: '${json['id']}',
       name: LocalizedName.fromJson(json['name']),
+      description: LocalizedName.fromJson(json['description']),
       category: '${json['category'] ?? ''}',
+      section: '${json['section'] ?? ''}',
+      sortOrder: json['sortOrder'] is num ? (json['sortOrder'] as num).toInt() : 0,
       price: json['price'] is num ? json['price'] as num : 0,
+      priceFrom: json['priceFrom'] == true,
+      unit: '${json['unit'] ?? ''}',
+      image: '${json['image'] ?? ''}',
       durationMin: json['durationMin'] is num
           ? (json['durationMin'] as num).toInt()
           : 0,
@@ -276,6 +296,13 @@ class ClientBooking {
 String formatAmount(num price) {
   if (price == price.roundToDouble()) return price.toInt().toString();
   return price.toStringAsFixed(1);
+}
+
+String servicePriceLabel(AppLocalizations l10n, ServiceOffer service) {
+  final amount = l10n.priceAmount(formatAmount(service.price));
+  final base = service.priceFrom ? l10n.priceFrom(amount) : amount;
+  if (service.unit == 'piece') return l10n.pricePerPiece(base);
+  return base;
 }
 
 String initialsOf(String name) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/motion/haptics.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_shadow.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/sb_pill_nav.dart';
@@ -89,45 +90,51 @@ class _DockItem extends StatelessWidget {
       selected: selected,
       label: item.badge > 0 ? '${item.label} ${item.badge}' : item.label,
       child: Material(
-        color: selected ? colors.brass : colors.surface.withValues(alpha: 0),
+        color: colors.surface.withValues(alpha: 0),
         borderRadius: BorderRadius.circular(AppRadius.control),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: reduce ? Duration.zero : AppMotion.fast,
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: AppSpace.xs,
-              vertical: AppSpace.xs,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(item.icon, size: AppType.title, color: color),
-                      if (item.badge > 0) ...[
-                        const SizedBox(width: AppSpace.xs / 2),
-                        _Notice(count: item.badge),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            gradient: selected ? AppPalette.goldGradient : null,
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: reduce ? Duration.zero : AppMotion.fast,
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpace.xs,
+                vertical: AppSpace.xs,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(item.icon, size: AppType.title, color: color),
+                        if (item.badge > 0) ...[
+                          const SizedBox(width: AppSpace.xs / 2),
+                          _Notice(count: item.badge),
+                        ],
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.xs / 2),
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpace.xs / 2),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -145,9 +152,7 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final foreground = Theme.of(context).brightness == Brightness.dark
-        ? colors.ink
-        : colors.bone;
+    final foreground = colors.ink;
     final label = count > 99 ? '99+' : '$count';
     return ExcludeSemantics(
       child: DecoratedBox(

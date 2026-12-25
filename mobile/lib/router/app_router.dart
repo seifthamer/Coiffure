@@ -68,6 +68,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ChatScreen(
             bookingId: state.pathParameters['bookingId'] ?? '',
             title: state.uri.queryParameters['title'],
+            avatarUrl: state.uri.queryParameters['photo'],
           ),
         ),
       ),

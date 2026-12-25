@@ -21,6 +21,7 @@ const locationSchema = new mongoose.Schema(
     mapLink: { type: String, trim: true, maxlength: 500, default: '' },
     facebook: { type: String, trim: true, maxlength: 120, default: '' },
     instagram: { type: String, trim: true, maxlength: 120, default: '' },
+    tiktok: { type: String, trim: true, maxlength: 200, default: '' },
     openingHours: {
       type: [openingHourSchema],
       required: true,

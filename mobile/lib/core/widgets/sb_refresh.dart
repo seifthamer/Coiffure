@@ -238,7 +238,7 @@ class _HungPole extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                   border: Border.all(
-                    color: armed ? colors.brass : colors.ink,
+                    color: armed ? colors.brass : colors.muted,
                     width: 2,
                   ),
                   boxShadow: AppShadow.card(colors, dark: dark),
@@ -250,8 +250,8 @@ class _HungPole extends StatelessWidget {
                     height: 52,
                     child: CustomPaint(
                       painter: _HelixPainter(
-                        ink: colors.ink,
-                        bone: colors.bone,
+                        ink: colors.text,
+                        bone: colors.surface,
                         brass: colors.brass,
                         shift: turn,
                       ),

@@ -89,7 +89,11 @@ class ClientRow extends StatelessWidget {
       semanticLabel: '${client.fullName}, $phone, $when',
       child: Row(
         children: [
-          PersonAvatar(name: client.fullName, radius: AppSpace.md),
+          PersonAvatar(
+            name: client.fullName,
+            imageUrl: client.avatarUrl,
+            radius: AppSpace.md,
+          ),
           const SizedBox(width: AppSpace.sm),
           Expanded(
             child: Column(

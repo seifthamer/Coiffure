@@ -7,6 +7,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/motion/haptics.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_view.dart';
@@ -49,6 +50,8 @@ class DashboardScreen extends ConsumerWidget {
                         Expanded(child: StatCardSkeleton()),
                       ],
                     ),
+                    SizedBox(height: AppSpace.sm),
+                    StatCardSkeleton(),
                     SizedBox(height: AppSpace.sm),
                     ChartSkeleton(),
                   ],
@@ -116,6 +119,8 @@ class DashboardScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: AppSpace.sm),
+                      const _ClientTotalMetric(),
                       const SizedBox(height: AppSpace.lg),
                       const BarbersSection(),
                       const SizedBox(height: AppSpace.lg),
@@ -189,6 +194,36 @@ class DashboardScreen extends ConsumerWidget {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClientTotalMetric extends ConsumerWidget {
+  const _ClientTotalMetric();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final clients = ref.watch(clientsProvider);
+    return clients.when(
+      loading: () => const StatCardSkeleton(),
+      error: (error, _) => ErrorView(
+        message: apiErrorText(l10n, error),
+        onRetry: () => ref.invalidate(clientsProvider),
+      ),
+      data: (items) => SizedBox(
+        width: double.infinity,
+        child: _Metric(
+          icon: Icons.people_alt_rounded,
+          label: l10n.clientsTitle,
+          value: '${items.length}',
+          motif: const _PeopleMotif(),
+          onTap: () {
+            tick();
+            context.push('/admin/clients');
+          },
         ),
       ),
     );
@@ -545,7 +580,7 @@ class _GoldBadge extends StatelessWidget {
       height: side,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colors.brass,
+        gradient: AppPalette.goldGradient,
         borderRadius: BorderRadius.circular(AppRadius.control),
         boxShadow: [
           BoxShadow(
@@ -743,6 +778,50 @@ class _CoinsMotif extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(painter: _CoinsPainter(color: context.colors.brass));
   }
+}
+
+class _PeopleMotif extends StatelessWidget {
+  const _PeopleMotif();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(painter: _PeoplePainter(color: context.colors.brass));
+  }
+}
+
+class _PeoplePainter extends CustomPainter {
+  _PeoplePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final solid = Paint()..color = color.withValues(alpha: 0.9);
+    final soft = Paint()..color = color.withValues(alpha: 0.4);
+
+    void person(double cx, double scale, Paint paint) {
+      canvas.drawCircle(Offset(cx, h * 0.34), w * 0.11 * scale, paint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset(cx, h * 0.62),
+            width: w * 0.28 * scale,
+            height: h * 0.28 * scale,
+          ),
+          Radius.circular(w * 0.12),
+        ),
+        paint,
+      );
+    }
+
+    person(w * 0.38, 0.92, soft);
+    person(w * 0.62, 1, solid);
+  }
+
+  @override
+  bool shouldRepaint(_PeoplePainter oldDelegate) => oldDelegate.color != color;
 }
 
 class _ChairPainter extends CustomPainter {

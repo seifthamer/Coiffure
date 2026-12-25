@@ -59,14 +59,24 @@ async function participantIds(booking) {
   return ids.filter(Boolean).map(String);
 }
 
+/** Participants plus every admin, so the dashboard can follow the thread. */
+async function watchIds(booking) {
+  const ids = new Set(await participantIds(booking));
+  const admins = await User.find({ role: 'admin', status: 'active' }).select('_id');
+  for (const admin of admins) ids.add(String(admin._id));
+  return [...ids];
+}
+
 function presentMessage(message) {
+  const kind = message.kind || 'text';
+  const mediaName = message.mediaName || '';
   return {
     id: String(message._id),
     bookingId: String(message.bookingId),
     senderId: String(message.senderId),
     senderRole: message.senderRole,
     senderName: message.senderName || '',
-    kind: message.kind || 'text',
+    kind,
     text: message.text || '',
     attachment: message.attachment
       ? {
@@ -76,6 +86,13 @@ function presentMessage(message) {
         size: message.attachment.size,
         durationMs: message.attachment.durationMs ?? null,
       }
+      : null,
+    media: mediaName
+      ? {
+          url: `/api/chat/bookings/${message.bookingId}/messages/${message._id}/file`,
+          mime: message.mediaMime || '',
+          durationMs: message.durationMs || 0,
+        }
       : null,
     createdAt: message.createdAt.toISOString(),
   };
@@ -117,8 +134,15 @@ async function deliver(user, booking, fields) {
     { upsert: true },
   );
   const payload = presentMessage(message);
-  const recipients = await participantIds(booking);
-  emitToUsers([...recipients, user._id], 'chat:message', {
+  await publishMessage(user, booking, payload);
+  return payload;
+}
+
+async function publishMessage(user, booking, payload) {
+  const participants = await participantIds(booking);
+  const watchers = new Set(await watchIds(booking));
+  watchers.add(String(user._id));
+  emitToUsers([...watchers], 'chat:message', {
     message: payload,
     booking: {
       id: String(booking._id),
@@ -126,8 +150,30 @@ async function deliver(user, booking, fields) {
       clientName: booking.client?.name || '',
     },
   });
-  const others = recipients.filter((id) => id !== String(user._id));
+  const others = participants.filter((id) => id !== String(user._id));
   pushChatMessage(others, payload);
+}
+
+async function sendMedia(user, bookingId, { kind, file, durationMs }) {
+  const booking = await loadBookingFor(user, bookingId);
+  const message = await Message.create({
+    bookingId,
+    senderId: user._id,
+    senderRole: user.role,
+    senderName: user.fullName,
+    kind,
+    text: '',
+    mediaName: file.filename,
+    mediaMime: file.mime,
+    durationMs: kind === 'voice' ? durationMs : 0,
+  });
+  await ChatRead.updateOne(
+    { userId: user._id, bookingId },
+    { $set: { lastReadAt: message.createdAt } },
+    { upsert: true },
+  );
+  const payload = presentMessage(message);
+  await publishMessage(user, booking, payload);
   return payload;
 }
 
@@ -182,6 +228,18 @@ async function openAttachment(user, fileId) {
   return { attachment: message.attachment, stream: files.openFile(fileId) };
 }
 
+async function openMedia(user, bookingId, messageId) {
+  await loadBookingFor(user, bookingId);
+  const message = await Message.findOne({ _id: messageId, bookingId });
+  if (!message || !message.mediaName) {
+    throw new AppError(404, 'NOT_FOUND', 'Message not found');
+  }
+  return {
+    name: message.mediaName,
+    mime: message.mediaMime || 'application/octet-stream',
+  };
+}
+
 async function listConversations(user) {
   const bookings = await Booking.find(accessFilter(user)).select('_id');
   const bookingIds = bookings.map((booking) => booking._id);
@@ -205,12 +263,18 @@ async function listConversations(user) {
   const readAt = new Map(reads.map((read) => [String(read.bookingId), read.lastReadAt]));
   const employeeIds = rows.map((row) => row.employeeId).filter(Boolean);
   const locationIds = rows.map((row) => row.locationId).filter(Boolean);
-  const [employees, locations] = await Promise.all([
-    User.find({ _id: { $in: employeeIds } }).select('fullName'),
+  const phones = rows.map((row) => row.client?.phone).filter(Boolean);
+  const [employees, locations, clients] = await Promise.all([
+    User.find({ _id: { $in: employeeIds } }).select('fullName avatarUrl'),
     Location.find({ _id: { $in: locationIds } }).select('name'),
+    phones.length
+      ? User.find({ role: 'client', phone: { $in: phones } }).select('phone avatarUrl')
+      : [],
   ]);
   const employeeName = new Map(employees.map((row) => [String(row._id), row.fullName]));
+  const employeeAvatar = new Map(employees.map((row) => [String(row._id), row.avatarUrl || '']));
   const locationName = new Map(locations.map((row) => [String(row._id), row.name]));
+  const clientAvatar = new Map(clients.map((row) => [row.phone, row.avatarUrl || '']));
 
   const unread = await Promise.all(latest.map((row) => Message.countDocuments({
     bookingId: row._id,
@@ -231,7 +295,9 @@ async function listConversations(user) {
         startTime: booking.startTime,
         status: booking.status,
         clientName: booking.client?.name || booking.client?.phone || '',
+        clientAvatarUrl: clientAvatar.get(booking.client?.phone) || '',
         employeeName: employeeName.get(String(booking.employeeId)) || '',
+        employeeAvatarUrl: employeeAvatar.get(String(booking.employeeId)) || '',
         locationName: locationName.get(String(booking.locationId)) || '',
         lastMessage: presentMessage(row.last),
         unreadCount: unread[index],
@@ -246,6 +312,8 @@ module.exports = {
   sendMessage,
   sendAttachment,
   openAttachment,
+  sendMedia,
+  openMedia,
   markRead,
   listConversations,
 };

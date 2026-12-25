@@ -12,6 +12,7 @@ import 'package:super_barber/features/auth/login_screen.dart';
 import 'package:super_barber/features/auth/pending_screen.dart';
 import 'package:super_barber/features/client_booking/client_home_screen.dart';
 import 'package:super_barber/features/entry/entry_screen.dart';
+import 'package:super_barber/core/widgets/sb_pill_nav.dart';
 import 'package:super_barber/features/settings/settings_screen.dart';
 
 void main() {
@@ -114,7 +115,7 @@ void main() {
       locale: const Locale('fr'),
       width: 390,
     );
-    expect(find.text('Salon de coiffure'), findsWidgets);
+    expect(find.text('Halim Beauty Center'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await _pump(
@@ -124,9 +125,53 @@ void main() {
       width: 800,
       dark: true,
     );
-    expect(find.text('صالون تصفيف الشعر'), findsWidgets);
+    expect(find.text('Halim Beauty Center'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('pill nav spreads destinations across the bar', (tester) async {
+    const items = [
+      SbNavItem(icon: Icons.home_rounded, label: 'Accueil'),
+      SbNavItem(icon: Icons.history_rounded, label: 'Historique'),
+      SbNavItem(icon: Icons.forum_rounded, label: 'Messages'),
+      SbNavItem(icon: Icons.settings_rounded, label: 'Réglages'),
+    ];
+    await _pumpNav(tester, width: 390, items: items);
+    final home = tester.getCenter(find.text('Accueil'));
+    final settings = tester.getCenter(find.byIcon(Icons.settings_rounded));
+    expect(settings.dx, greaterThan(home.dx + 160));
+    expect(settings.dx, greaterThan(280));
+
+    await _pumpNav(tester, width: 800, items: items);
+    expect(find.text('Historique'), findsOneWidget);
+    expect(find.text('Messages'), findsOneWidget);
+    expect(find.text('Réglages'), findsOneWidget);
+    final wideSettings = tester.getCenter(find.text('Réglages'));
+    expect(wideSettings.dx, greaterThan(600));
+  });
+}
+
+Future<void> _pumpNav(
+  WidgetTester tester, {
+  required double width,
+  required List<SbNavItem> items,
+}) async {
+  tester.view.physicalSize = Size(width, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        bottomNavigationBar: SbPillNav(
+          index: 0,
+          onChanged: (_) {},
+          items: items,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 Future<void> _pump(

@@ -5,6 +5,7 @@ const env = require('../config/env');
 const { connectDb } = require('../config/db');
 const Availability = require('../models/Availability');
 const Location = require('../models/Location');
+const Catalog = require('../models/Catalog');
 const Service = require('../models/Service');
 const User = require('../models/User');
 
@@ -30,10 +31,44 @@ const SALON = {
   mapLink: 'https://maps.google.com/?q=Avenue+Habib+Bourguiba+Tunis',
   facebook: 'superbarber.tunis',
   instagram: 'superbarber.tunis',
+  tiktok: 'https://www.tiktok.com/@halimbeautycenter?_r=1&_t=ZS-9CHbyig3OXl',
 };
 
 function offer(fr, ar, en, category, price, durationMin) {
   return { name: { fr, ar, en }, category, price, durationMin };
+}
+
+const permanentImages = {
+  Nez: 'pierce_nose.jpg',
+  Nombril: 'pierce_navel.jpg',
+  Sourcil: 'pierce_brow.jpg',
+  Oreille: 'pierce_ear.jpg',
+  'Lèvre': 'pierce_lip.jpg',
+  'Zone piercing': 'pierce_zone.jpg',
+  Langue: 'pierce_tongue.jpg',
+  'Taches de rousseur': 'pierce_freckles.jpg',
+  'Grain de beauté': 'pierce_beauty_mark.jpg',
+  'Tatouage sourcils': 'pmu_brow_tattoo.jpg',
+  Microblading: 'pmu_microblading.jpg',
+  Microshading: 'pmu_microshading.jpg',
+  'BB Lips': 'pmu_bb_lips.jpg',
+  'Contour des lèvres': 'pmu_lip_contour.jpg',
+  Eyeliner: 'pmu_eyeliner.jpg',
+  'Correction microshading': 'pmu_microshading_fix.jpg',
+  'Correction micro et tatouage': 'pmu_correction.jpg',
+};
+
+function menu(fr, ar, en, section, price, durationMin, sortOrder, dFr, dAr, dEn) {
+  return {
+    name: { fr, ar, en },
+    category: 'permanent',
+    section,
+    sortOrder,
+    price,
+    durationMin,
+    description: { fr: dFr, ar: dAr, en: dEn },
+    image: permanentImages[fr] || '',
+  };
 }
 
 const SERVICES = [
@@ -111,6 +146,201 @@ const SERVICES = [
   offer('Maquillage de la mariée', 'مكياج العروس الكامل', 'Bridal Makeup Service', 'bridal', 160, 90),
   offer('Soin cheveux mariée', 'علاج شعر العروس', 'Bridal Hair Treatment', 'bridal', 80, 60),
   offer('Forfait mariage complet', 'باقة العروس الكاملة', 'Complete Bridal Package', 'bridal', 450, 240),
+
+  menu('Nez', 'ثقب الأنف', 'Nose', 'piercing', 50, 20, 1,
+    'Bijou posé sur une narine.',
+    'زينة توضع على فتحة أنف واحدة.',
+    'Jewelry placed on one nostril.'),
+  menu('Nombril', 'ثقب السرة', 'Navel', 'piercing', 80, 30, 2,
+    'Piercing du nombril avec un bijou.',
+    'ثقب السرة مع وضع الزينة.',
+    'Navel piercing with jewelry.'),
+  menu('Sourcil', 'ثقب الحاجب', 'Eyebrow', 'piercing', 80, 20, 3,
+    'Piercing du sourcil.',
+    'ثقب الحاجب مع وضع الزينة.',
+    'Eyebrow piercing with jewelry.'),
+  menu('Oreille', 'ثقب الأذن', 'Ear', 'piercing', 45, 20, 4,
+    'Piercing du lobe ou du cartilage.',
+    'ثقب شحمة الأذن أو الغضروف.',
+    'Lobe or cartilage piercing.'),
+  menu('Lèvre', 'ثقب الشفة', 'Lip', 'piercing', 80, 20, 5,
+    'Piercing de la lèvre.',
+    'ثقب الشفة مع وضع الزينة.',
+    'Lip piercing with jewelry.'),
+  menu('Zone piercing', 'منطقة الثقب', 'Piercing zone', 'piercing', 200, 45, 6,
+    'Plusieurs piercings sur une même zone.',
+    'عدة ثقوب في منطقة واحدة.',
+    'Several piercings in one area.'),
+  menu('Langue', 'ثقب اللسان', 'Tongue', 'piercing', 120, 30, 7,
+    'Piercing de la langue.',
+    'ثقب اللسان مع وضع الزينة.',
+    'Tongue piercing with jewelry.'),
+  menu('Taches de rousseur', 'نمش', 'Freckles', 'piercing', 300, 60, 8,
+    'Taches de rousseur dessinées en maquillage permanent.',
+    'نمش يُرسم بتقنية المكياج الدائم.',
+    'Freckles drawn as permanent makeup.'),
+  menu('Grain de beauté', 'شامة', 'Beauty mark', 'piercing', 50, 20, 9,
+    'Grain de beauté dessiné.',
+    'شامة تُرسم على البشرة.',
+    'A drawn beauty mark.'),
+
+  menu('Tatouage sourcils', 'تاتو الحواجب', 'Eyebrow Tattoo', 'permanentMakeup', 350, 90, 1,
+    'Tatouage des sourcils pour un tracé durable.',
+    'تاتو للحواجب برسم يدوم.',
+    'A lasting tattooed eyebrow shape.'),
+  menu('Microblading', 'مايكروبليدينغ', 'Microblading', 'permanentMakeup', 400, 120, 2,
+    'Poils dessinés un à un pour un sourcil naturel.',
+    'رسم الشعرات واحدة واحدة لمظهر طبيعي.',
+    'Individual strokes for a natural brow.'),
+  menu('Microshading', 'مايكروشيدينغ', 'Microshading', 'permanentMakeup', 500, 120, 3,
+    'Effet poudré pour des sourcils plus denses.',
+    'تأثير بودرة لحواجب أكثف.',
+    'A powdered effect for fuller brows.'),
+  menu('BB Lips', 'بي بي ليبس', 'BB Lips', 'permanentMakeup', 450, 90, 4,
+    'Couleur des lèvres uniformisée, effet nude.',
+    'توحيد لون الشفاه بتأثير طبيعي.',
+    'Even lip color with a nude effect.'),
+  menu('Contour des lèvres', 'تحديد الشفاه', 'Lip Contour', 'permanentMakeup', 250, 60, 5,
+    'Contour des lèvres redessiné.',
+    'إعادة رسم محيط الشفاه.',
+    'The lip line redrawn.'),
+  menu('Eyeliner', 'آيلاينر', 'Eyeliner', 'permanentMakeup', 400, 75, 6,
+    'Trait d\'eyeliner permanent.',
+    'خط آيلاينر دائم.',
+    'A permanent eyeliner line.'),
+  menu('Correction microshading', 'تصحيح المايكروشيدينغ', 'Microshading Correction', 'permanentMakeup', 600, 90, 7,
+    'Reprise d\'un microshading déjà réalisé.',
+    'تصحيح مايكروشيدينغ تم عمله سابقاً.',
+    'A correction of existing microshading.'),
+  menu('Correction micro et tatouage', 'تصحيح المايكرو والتاتو', 'Micro/Tattoo Correction', 'permanentMakeup', 450, 90, 8,
+    'Correction d\'un maquillage permanent existant.',
+    'تصحيح مكياج دائم موجود.',
+    'A correction of existing permanent makeup.'),
+];
+
+const coiffureImages = {
+  Brushing: 'coiffure_brushing.jpg',
+  'Babyliss / Fer': 'coiffure_babyliss.jpg',
+  "Pose d'extensions": 'coiffure_extensions.jpg',
+  "Stickers d'extension": 'coiffure_stickers.jpg',
+  'Effaceur / Gommage': 'coiffure_gommage.jpg',
+  'Recharge stickers': 'coiffure_sticker_refill.jpg',
+  'Recharge extensions': 'coiffure_extension_refill.jpg',
+  'Mèches bonnet': 'coiffure_bonnet.jpg',
+  'Mèches papier': 'coiffure_foil.jpg',
+  'Mèches ombré': 'coiffure_ombre.jpg',
+  'Soin protéine': 'coiffure_protein.jpg',
+  'Soin caviar': 'coiffure_caviar.jpg',
+  'Soin collagène': 'coiffure_collagen.jpg',
+  Coupe: 'coiffure_haircut.jpg',
+  'Pointes fourchues': 'coiffure_trim.jpg',
+  Coloration: 'coiffure_color.jpg',
+  'Coloration racines': 'coiffure_roots.jpg',
+  Rinçage: 'coiffure_rinse.jpg',
+};
+
+function coiffure(fr, ar, en, section, price, durationMin, sortOrder, dFr, dAr, dEn, extra = {}) {
+  return {
+    name: { fr, ar, en },
+    category: 'coiffure',
+    section,
+    sortOrder,
+    price,
+    durationMin,
+    description: { fr: dFr, ar: dAr, en: dEn },
+    priceFrom: Boolean(extra.priceFrom),
+    unit: extra.unit || '',
+    image: coiffureImages[fr] || '',
+  };
+}
+
+const COIFFURE = [
+  coiffure('Brushing', 'بروشينغ', 'Brushing', 'hairStyling', 20, 40, 1,
+    'Mise en forme au brushing. Prix à partir de 20 DT.',
+    'تصفيف بالبروشينغ. السعر ابتداءً من 20 د.ت.',
+    'Blow-dry styling. Price from 20 DT.',
+    { priceFrom: true }),
+  coiffure('Babyliss / Fer', 'بابيليس / مكواة', 'Babyliss / Fer', 'hairStyling', 25, 45, 2,
+    'Boucles ou lissage au fer. Prix à partir de 25 DT.',
+    'تجعيد أو فرد بالمكواة. السعر ابتداءً من 25 د.ت.',
+    'Curls or straightening with irons. Price from 25 DT.',
+    { priceFrom: true }),
+  coiffure('Pose d\'extensions', 'تركيب الإكستنشن', 'Hair Extension Installation', 'hairStyling', 40, 60, 3,
+    'Pose d\'extensions, 40 DT la pièce.',
+    'تركيب الإكستنشن، 40 د.ت للقطعة.',
+    'Hair extension installation, 40 DT per piece.',
+    { unit: 'piece' }),
+  coiffure('Stickers d\'extension', 'ملصقات الإكستنشن', 'Extension Stickers', 'hairStyling', 9, 20, 4,
+    'Stickers pour extensions, 9 DT la pièce.',
+    'ملصقات الإكستنشن، 9 د.ت للقطعة.',
+    'Extension stickers, 9 DT per piece.',
+    { unit: 'piece' }),
+  coiffure('Effaceur / Gommage', 'إفاسور / تقشير', 'Effaceur / Gommage', 'hairStyling', 160, 90, 5,
+    'Effaceur ou gommage du cuir chevelu. Prix à partir de 160 DT.',
+    'إفاسور أو تقشير لفروة الرأس. السعر ابتداءً من 160 د.ت.',
+    'Scalp remover or scrub. Price from 160 DT.',
+    { priceFrom: true }),
+  coiffure('Recharge stickers', 'إعادة تعبئة الملصقات', 'Sticker Refilling', 'hairStyling', 4, 20, 6,
+    'Recharge des stickers, 4 DT la pièce.',
+    'إعادة تعبئة الملصقات، 4 د.ت للقطعة.',
+    'Sticker refilling, 4 DT per piece.',
+    { unit: 'piece' }),
+  coiffure('Recharge extensions', 'إعادة تعبئة الإكستنشن', 'Hair Extension Refilling', 'hairStyling', 15, 45, 7,
+    'Recharge des extensions, 15 DT la pièce.',
+    'إعادة تعبئة الإكستنشن، 15 د.ت للقطعة.',
+    'Hair extension refilling, 15 DT per piece.',
+    { unit: 'piece' }),
+  coiffure('Mèches bonnet', 'خصلات البونيه', 'Bonnet Highlights', 'hairStyling', 120, 120, 8,
+    'Mèches au bonnet. Prix à partir de 120 DT.',
+    'خصلات بقبعة التلوين. السعر ابتداءً من 120 د.ت.',
+    'Highlights with a cap. Price from 120 DT.',
+    { priceFrom: true }),
+  coiffure('Mèches papier', 'خصلات الورق', 'Papier Highlights', 'hairStyling', 160, 150, 9,
+    'Mèches au papier. Prix à partir de 160 DT.',
+    'خصلات بورق الألمنيوم. السعر ابتداءً من 160 د.ت.',
+    'Foil highlights. Price from 160 DT.',
+    { priceFrom: true }),
+  coiffure('Mèches ombré', 'خصلات أومبري', 'Ombre Highlights', 'hairStyling', 320, 180, 10,
+    'Mèches ombré. Prix à partir de 320 DT.',
+    'خصلات أومبري. السعر ابتداءً من 320 د.ت.',
+    'Ombre highlights. Price from 320 DT.',
+    { priceFrom: true }),
+  coiffure('Soin protéine', 'علاج البروتين', 'Protein Treatment', 'hairTreatments', 180, 90, 1,
+    'Soin protéiné. Prix à partir de 180 DT.',
+    'علاج بالبروتين. السعر ابتداءً من 180 د.ت.',
+    'Protein treatment. Price from 180 DT.',
+    { priceFrom: true }),
+  coiffure('Soin caviar', 'علاج الكافيار', 'Caviar Treatment', 'hairTreatments', 200, 90, 2,
+    'Soin au caviar. Prix à partir de 200 DT.',
+    'علاج بالكافيار. السعر ابتداءً من 200 د.ت.',
+    'Caviar treatment. Price from 200 DT.',
+    { priceFrom: true }),
+  coiffure('Soin collagène', 'علاج الكولاجين', 'Collagen Treatment', 'hairTreatments', 200, 90, 3,
+    'Soin au collagène. Prix à partir de 200 DT.',
+    'علاج بالكولاجين. السعر ابتداءً من 200 د.ت.',
+    'Collagen treatment. Price from 200 DT.',
+    { priceFrom: true }),
+  coiffure('Coupe', 'قص الشعر', 'Haircut', 'hairCuts', 60, 60, 1,
+    'Coupe de cheveux.',
+    'قص الشعر.',
+    'Haircut.'),
+  coiffure('Pointes fourchues', 'تقليم الأطراف المتقصفة', 'Split Ends Trim', 'hairCuts', 30, 30, 2,
+    'Coupe des pointes fourchues.',
+    'تقليم الأطراف المتقصفة.',
+    'Trim of split ends.'),
+  coiffure('Coloration', 'صبغ الشعر', 'Hair Coloring', 'hairCuts', 80, 120, 3,
+    'Coloration des cheveux.',
+    'صبغ الشعر.',
+    'Hair coloring.'),
+  coiffure('Coloration racines', 'صبغ الجذور', 'Root Coloring', 'hairCuts', 50, 60, 4,
+    'Coloration des racines.',
+    'صبغ الجذور.',
+    'Root coloring.'),
+  coiffure('Rinçage', 'شطف الشعر', 'Hair Rinse', 'hairCuts', 50, 30, 5,
+    'Rinçage colorant. Prix à partir de 50 DT.',
+    'شطف ملون. السعر ابتداءً من 50 د.ت.',
+    'Color rinse. Price from 50 DT.',
+    { priceFrom: true }),
 ];
 
 async function insertOnce(model, filter, payload) {
@@ -143,6 +373,7 @@ async function seedLocations() {
       doc.mapLink = SALON.mapLink;
       doc.facebook = SALON.facebook;
       doc.instagram = SALON.instagram;
+      doc.tiktok = SALON.tiktok;
       doc.isActive = true;
       await doc.save();
     } else {
@@ -154,7 +385,7 @@ async function seedLocations() {
     let changed = !doc.isActive;
     doc.isActive = true;
     if (samePlace) {
-      for (const key of ['whatsapp', 'mapLink', 'facebook', 'instagram']) {
+      for (const key of ['whatsapp', 'mapLink', 'facebook', 'instagram', 'tiktok']) {
         if (!doc[key]) {
           doc[key] = SALON[key];
           changed = true;
@@ -171,6 +402,10 @@ async function seedLocations() {
         changed = true;
       }
     }
+    if (!doc.tiktok) {
+      doc.tiktok = SALON.tiktok;
+      changed = true;
+    }
     if (changed) await doc.save();
   }
   await Location.updateMany(
@@ -182,12 +417,36 @@ async function seedLocations() {
 
 async function seedServices() {
   let created = 0;
+  const hidden = new Set(
+    (await Catalog.findOne({ key: 'catalog' }))?.hiddenCategories || [],
+  );
   for (const service of SERVICES) {
+    if (hidden.has(service.category)) continue;
     const result = await insertOnce(Service, { 'name.fr': service.name.fr }, {
       ...service,
       isActive: true,
     });
     created += result.created;
+    if (service.image && result.doc && result.doc.image !== service.image) {
+      result.doc.image = service.image;
+      await result.doc.save();
+    }
+  }
+  for (const service of COIFFURE) {
+    if (hidden.has(service.category)) continue;
+    const existing = await Service.findOne({ 'name.fr': service.name.fr });
+    if (!existing) {
+      await Service.create({ ...service, isActive: true });
+      created += 1;
+      continue;
+    }
+    if (existing.category !== 'coiffure') {
+      existing.set({ ...service, isActive: true });
+      await existing.save();
+    } else if (service.image && existing.image !== service.image) {
+      existing.image = service.image;
+      await existing.save();
+    }
   }
   await Service.updateMany(
     { category: { $nin: SERVICE_CATEGORIES } },
